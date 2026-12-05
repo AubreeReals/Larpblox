@@ -1,0 +1,2 @@
+- [Roblox place decoding](roblox-place-decoding.md) — the supplied binary place uses compressed Roblox chunks; decode before feeding it to the XML converter.
+- [Roblox-style platform games](crossroads-platform-context.md) — preserve the supplied Crossroads and Rocket Arena ports within the user's own browser platform.

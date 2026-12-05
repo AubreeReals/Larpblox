@@ -1,0 +1,625 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: auth
+    description: Browser authentication and player profiles
+  - name: players
+    description: Public player profiles and search
+  - name: friends
+    description: Player friend requests
+  - name: servers
+    description: Crossroads server discovery and creation
+  - name: storage
+    description: Player-uploaded profile media
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /auth/user:
+    get:
+      operationId: getCurrentAuthUser
+      tags: [auth]
+      summary: Get the currently signed-in player
+      responses:
+        "200":
+          description: Authentication status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUserEnvelope"
+  /login:
+    get:
+      operationId: beginBrowserLogin
+      tags: [auth]
+      summary: Begin Replit account sign-in
+      parameters:
+        - name: returnTo
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "302":
+          description: Redirect to the identity provider
+  /callback:
+    get:
+      operationId: handleBrowserLoginCallback
+      tags: [auth]
+      summary: Complete browser sign-in
+      responses:
+        "302":
+          description: Redirect back to the app
+  /logout:
+    get:
+      operationId: logoutBrowserSession
+      tags: [auth]
+      summary: Sign out of the current account
+      parameters:
+        - name: returnTo
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "302":
+          description: Redirect after signing out
+  /profile:
+    get:
+      operationId: getPlayerProfile
+      tags: [auth]
+      summary: Get the signed-in player's saved appearance
+      responses:
+        "200":
+          description: Saved player profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlayerProfile"
+        "401":
+          description: Sign-in required
+    patch:
+      operationId: updatePlayerProfile
+      tags: [auth]
+      summary: Save the signed-in player's display name and appearance
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SavePlayerProfileRequest"
+      responses:
+        "200":
+          description: Updated player profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlayerProfile"
+        "400":
+          description: Invalid profile
+        "401":
+          description: Sign-in required
+  /players/search:
+    get:
+      operationId: searchPlayers
+      tags: [players]
+      summary: Search public player accounts
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 40
+      responses:
+        "200":
+          description: Matching public player accounts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PlayerSearchResult"
+  /players/{username}:
+    get:
+      operationId: getPublicPlayerProfile
+      tags: [players]
+      summary: Get a public player profile
+      parameters:
+        - name: username
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Public player profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicPlayerProfile"
+        "404":
+          description: Player not found
+  /friend-requests:
+    get:
+      operationId: listFriendRequests
+      tags: [friends]
+      summary: List incoming, outgoing, and accepted friend requests
+      responses:
+        "200":
+          description: Friend request relationships for the signed-in player
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FriendRequest"
+        "401":
+          description: Sign-in required
+    post:
+      operationId: sendFriendRequest
+      tags: [friends]
+      summary: Send a friend request by username
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FriendRequestInput"
+      responses:
+        "201":
+          description: Friend request sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FriendRequest"
+        "400":
+          description: Invalid request or self-request
+        "401":
+          description: Sign-in required
+        "404":
+          description: Player not found
+        "409":
+          description: A request or friendship already exists
+  /friend-requests/{id}:
+    patch:
+      operationId: respondToFriendRequest
+      tags: [friends]
+      summary: Accept or decline an incoming friend request
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FriendRequestUpdate"
+      responses:
+        "200":
+          description: Updated friend request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FriendRequest"
+        "400":
+          description: Invalid request
+        "401":
+          description: Sign-in required
+        "404":
+          description: Incoming friend request not found
+  /private-servers:
+    post:
+      operationId: createPrivateServer
+      tags: [servers]
+      summary: Create a private Crossroads server
+      responses:
+        "201":
+          description: Private server created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PrivateServer"
+        "401":
+          description: Sign-in required
+  /private-servers/{code}/invites:
+    parameters:
+      - in: path
+        name: code
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: invitePlayerToPrivateServer
+      tags: [servers]
+      summary: Invite a player to a private Crossroads server
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PrivateServerInviteRequest"
+      responses:
+        "201":
+          description: Player invited
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PrivateServerInvite"
+        "400":
+          description: Invalid invite
+        "401":
+          description: Sign-in required
+        "404":
+          description: Private server or player not found
+        "409":
+          description: Player is already invited
+  /storage/uploads/request-url:
+    post:
+      operationId: requestUploadUrl
+      tags: [storage]
+      summary: Request a presigned URL for profile media
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UploadUrlRequest"
+      responses:
+        "200":
+          description: Upload URL generated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadUrlResponse"
+        "400":
+          description: Invalid file metadata
+        "401":
+          description: Sign-in required
+  /storage/objects/complete:
+    post:
+      operationId: completeProfileMediaUpload
+      tags: [storage]
+      summary: Mark a profile-media upload public after its bytes are uploaded
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompleteUploadInput"
+      responses:
+        "200":
+          description: Uploaded object is ready to use
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompleteUploadResponse"
+        "400":
+          description: Invalid object path
+        "401":
+          description: Sign-in required
+        "404":
+          description: Uploaded object not found
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    AuthUser:
+      type: object
+      properties:
+        id:
+          type: string
+        email:
+          type: [string, "null"]
+          format: email
+        username:
+          type: [string, "null"]
+        firstName:
+          type: [string, "null"]
+        lastName:
+          type: [string, "null"]
+        profileImageUrl:
+          type: [string, "null"]
+      required:
+        - id
+        - email
+        - username
+        - firstName
+        - lastName
+        - profileImageUrl
+    AuthUserEnvelope:
+      type: object
+      properties:
+        user:
+          oneOf:
+            - $ref: "#/components/schemas/AuthUser"
+            - type: "null"
+      required:
+        - user
+    PlayerAppearance:
+      type: object
+      properties:
+        femaleBody:
+          type: boolean
+        headColor:
+          type: string
+          pattern: "^#[0-9A-Fa-f]{6}$"
+        torsoColor:
+          type: string
+          pattern: "^#[0-9A-Fa-f]{6}$"
+        leftArmColor:
+          type: string
+          pattern: "^#[0-9A-Fa-f]{6}$"
+        rightArmColor:
+          type: string
+          pattern: "^#[0-9A-Fa-f]{6}$"
+        leftLegColor:
+          type: string
+          pattern: "^#[0-9A-Fa-f]{6}$"
+        rightLegColor:
+          type: string
+          pattern: "^#[0-9A-Fa-f]{6}$"
+      required:
+        - femaleBody
+        - headColor
+        - torsoColor
+        - leftArmColor
+        - rightArmColor
+        - leftLegColor
+        - rightLegColor
+    PlayerProfile:
+      type: object
+      properties:
+        username:
+          type: [string, "null"]
+        displayName:
+          type: string
+        appearance:
+          $ref: "#/components/schemas/PlayerAppearance"
+        maxFramerate:
+          type: integer
+          enum: [0, 30, 60, 120, 240]
+          default: 60
+        pronouns:
+          type: string
+          maxLength: 40
+        theme:
+          type: string
+          enum: [light, dark, halloween, christmas]
+        bio:
+          type: string
+          maxLength: 500
+        bannerPath:
+          type: [string, "null"]
+        backgroundPath:
+          type: [string, "null"]
+        deathSoundPath:
+          type: [string, "null"]
+        deathSoundDuration:
+          type: [number, "null"]
+          minimum: 0
+          exclusiveMaximum: 4
+      required:
+        - username
+        - displayName
+        - appearance
+        - maxFramerate
+        - pronouns
+        - theme
+        - bio
+        - bannerPath
+        - backgroundPath
+        - deathSoundPath
+        - deathSoundDuration
+    SavePlayerProfileRequest:
+      type: object
+      properties:
+        displayName:
+          type: string
+          minLength: 1
+          maxLength: 24
+        appearance:
+          $ref: "#/components/schemas/PlayerAppearance"
+        maxFramerate:
+          type: integer
+          enum: [0, 30, 60, 120, 240]
+        pronouns:
+          type: string
+          maxLength: 40
+        theme:
+          type: string
+          enum: [light, dark, halloween, christmas]
+        bio:
+          type: string
+          maxLength: 500
+        bannerPath:
+          type: [string, "null"]
+        backgroundPath:
+          type: [string, "null"]
+        deathSoundPath:
+          type: [string, "null"]
+        deathSoundDuration:
+          type: [number, "null"]
+          minimum: 0
+          exclusiveMaximum: 4
+      required:
+        - displayName
+        - appearance
+        - maxFramerate
+        - pronouns
+        - theme
+        - bio
+        - bannerPath
+        - backgroundPath
+        - deathSoundPath
+        - deathSoundDuration
+    PlayerSearchResult:
+      type: object
+      properties:
+        username:
+          type: string
+        displayName:
+          type: string
+        profileImageUrl:
+          type: [string, "null"]
+      required: [username, displayName, profileImageUrl]
+    PublicPlayerProfile:
+      allOf:
+        - $ref: "#/components/schemas/PlayerSearchResult"
+        - type: object
+          properties:
+            pronouns:
+              type: string
+            bio:
+              type: string
+            appearance:
+              $ref: "#/components/schemas/PlayerAppearance"
+            bannerPath:
+              type: [string, "null"]
+            backgroundPath:
+              type: [string, "null"]
+            relationship:
+              type: string
+              enum: [self, friends, incoming, outgoing, none]
+            friendRequestId:
+              type: [integer, "null"]
+          required:
+            - pronouns
+            - bio
+            - appearance
+            - bannerPath
+            - backgroundPath
+            - relationship
+            - friendRequestId
+    FriendRequestInput:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+          maxLength: 40
+      required: [username]
+    FriendRequestUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [accepted, declined]
+      required: [status]
+    FriendRequest:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        displayName:
+          type: string
+        profileImageUrl:
+          type: [string, "null"]
+        status:
+          type: string
+          enum: [pending, accepted, declined]
+        direction:
+          type: string
+          enum: [incoming, outgoing, friend]
+      required: [id, username, displayName, profileImageUrl, status, direction]
+    PrivateServer:
+      type: object
+      properties:
+        code:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required: [code, createdAt]
+    PrivateServerInviteRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+          maxLength: 40
+      required: [username]
+    PrivateServerInvite:
+      type: object
+      properties:
+        username:
+          type: string
+        displayName:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required: [username, displayName, createdAt]
+    UploadUrlRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        size:
+          type: integer
+          minimum: 1
+        contentType:
+          type: string
+          minLength: 1
+      required: [name, size, contentType]
+    UploadUrlResponse:
+      type: object
+      properties:
+        uploadURL:
+          type: string
+          format: uri
+        objectPath:
+          type: string
+      required: [uploadURL, objectPath]
+    CompleteUploadInput:
+      type: object
+      properties:
+        objectPath:
+          type: string
+          minLength: 1
+        purpose:
+          type: string
+          enum: [banner, background, deathSound]
+      required: [objectPath, purpose]
+    CompleteUploadResponse:
+      type: object
+      properties:
+        objectPath:
+          type: string
+        duration:
+          type: [number, "null"]
+          minimum: 0
+          exclusiveMaximum: 4
+      required: [objectPath, duration]
+

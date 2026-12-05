@@ -1,0 +1,648 @@
+.teapot-hud {
+  --th-ink: #222a32;
+  --th-ink-soft: #48545b;
+  --th-panel: rgba(255, 248, 222, 0.96);
+  --th-panel-edge: #f8f0d2;
+  --th-yellow: #ffd43b;
+  --th-orange: #f28b32;
+  --th-red: #d94e3d;
+  --th-blue: #438ca5;
+  position: absolute;
+  z-index: 30;
+  inset: 0;
+  box-sizing: border-box;
+  padding: 14px 16px 13px;
+  color: #fff8dd;
+  font: 12px/1.25 Tahoma, Verdana, sans-serif;
+  pointer-events: none;
+  user-select: none;
+}
+
+.teapot-hud *,
+.teapot-hud *::before,
+.teapot-hud *::after {
+  box-sizing: border-box;
+}
+
+.teapot-hud__top {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) auto minmax(130px, 1fr);
+  align-items: start;
+  gap: 12px;
+}
+
+.teapot-hud__world {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  min-width: 0;
+}
+
+.teapot-hud__brand,
+.teapot-hud__map,
+.teapot-hud__round,
+.teapot-hud__vitals,
+.teapot-hud__players {
+  border: 1px solid rgba(255, 247, 216, 0.86);
+  box-shadow: 0 2px 0 rgba(45, 48, 45, 0.58), 0 3px 9px rgba(39, 47, 42, 0.26);
+}
+
+.teapot-hud__brand {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 11px 6px 7px;
+  border-color: #f8df7c;
+  background: linear-gradient(180deg, rgba(41, 55, 64, 0.94), rgba(31, 42, 50, 0.92));
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.66);
+}
+
+.teapot-hud__brand-mark {
+  position: relative;
+  display: flex;
+  width: 33px;
+  height: 33px;
+  flex: 0 0 33px;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  overflow: hidden;
+  border: 2px solid #fff0a5;
+  background: #f1c731;
+  box-shadow: inset 0 0 0 2px #9c7520, 1px 1px 0 #17232a;
+  transform: rotate(-3deg);
+}
+
+.teapot-hud__brand-mark span {
+  display: block;
+  width: 4px;
+  height: 20px;
+  background: #8d6820;
+  transform: rotate(38deg);
+}
+
+.teapot-hud__brand-mark span:nth-child(2) {
+  height: 25px;
+  background: #d45334;
+}
+
+.teapot-hud__brand-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.teapot-hud__brand-copy strong {
+  overflow: hidden;
+  color: #fff9e5;
+  font-size: 14px;
+  line-height: 1.05;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.teapot-hud__eyebrow {
+  color: #f6d95f;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.15px;
+  line-height: 1.2;
+}
+
+.teapot-hud__map {
+  display: flex;
+  min-height: 39px;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 5px 9px;
+  color: var(--th-ink);
+  background: var(--th-panel);
+  border-color: var(--th-panel-edge);
+  text-shadow: none;
+}
+
+.teapot-hud__map-dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border: 1px solid #783b24;
+  background: var(--th-orange);
+  box-shadow: 0 0 0 2px #f7d576;
+}
+
+.teapot-hud__map-label {
+  color: #68716c;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+}
+
+.teapot-hud__map strong {
+  max-width: 150px;
+  overflow: hidden;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.teapot-hud__round {
+  display: flex;
+  min-width: 228px;
+  min-height: 56px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 8px 6px 12px;
+  color: var(--th-ink);
+  background: var(--th-panel);
+  border-color: #fff4c8;
+  text-shadow: none;
+}
+
+.teapot-hud__round-copy {
+  display: grid;
+  gap: 3px;
+}
+
+.teapot-hud__round-copy .teapot-hud__eyebrow {
+  color: #977327;
+  font-size: 8px;
+  letter-spacing: 0.95px;
+}
+
+.teapot-hud__round-copy strong {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.teapot-hud__timer {
+  display: flex;
+  min-width: 80px;
+  min-height: 39px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 4px 8px;
+  color: #fff6d6;
+  background: linear-gradient(#4c6570, #31444d);
+  border: 1px solid #1f3036;
+  box-shadow: inset 1px 1px rgba(255, 255, 255, 0.24), 0 1px 0 #a6aa90;
+  font: 700 20px/1 'Courier New', monospace;
+  letter-spacing: -1px;
+  text-shadow: 1px 1px #202b30;
+  font-variant-numeric: tabular-nums;
+}
+
+.teapot-hud__timer-tick {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #83d46b;
+  box-shadow: 0 0 0 2px rgba(131, 212, 107, 0.2);
+}
+
+.teapot-hud__round.is-paused .teapot-hud__timer-tick {
+  border-radius: 0;
+  background: var(--th-orange);
+  box-shadow: 0 0 0 2px rgba(242, 139, 50, 0.2);
+}
+
+.teapot-hud__round.is-paused .teapot-hud__timer {
+  background: linear-gradient(#66574a, #493f36);
+}
+
+.teapot-hud__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  pointer-events: auto;
+}
+
+.teapot-hud__button {
+  display: flex;
+  min-width: 61px;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px 9px;
+  color: #fff9df;
+  border: 1px solid rgba(255, 248, 220, 0.8);
+  box-shadow: 0 2px 0 rgba(41, 46, 43, 0.6), inset 1px 1px rgba(255, 255, 255, 0.22);
+  cursor: pointer;
+  font: 700 11px Tahoma, Verdana, sans-serif;
+  text-shadow: 1px 1px rgba(0, 0, 0, 0.54);
+  transition: transform 100ms ease, filter 100ms ease;
+}
+
+.teapot-hud__button--help {
+  background: linear-gradient(#528ea2, #316779);
+}
+
+.teapot-hud__button--help.is-active {
+  background: linear-gradient(#d5a72d, #a97b1e);
+}
+
+.teapot-hud__button--leave {
+  background: linear-gradient(#d66a4d, #a94135);
+}
+
+.teapot-hud__button svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+  stroke-width: 1.7;
+}
+
+.teapot-hud__help-symbol {
+  display: grid;
+  width: 16px;
+  height: 16px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 50%;
+  font: bold 11px/1 Tahoma, Verdana, sans-serif;
+}
+
+.teapot-hud__button:hover {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
+
+.teapot-hud__button:active {
+  box-shadow: inset 1px 1px rgba(0, 0, 0, 0.22);
+  transform: translateY(1px);
+}
+
+.teapot-hud__button:focus-visible {
+  outline: 3px solid #fff0a1;
+  outline-offset: 3px;
+}
+
+.teapot-hud__announcement,
+.teapot-hud__help-note {
+  position: absolute;
+  top: 81px;
+  left: 50%;
+  display: flex;
+  max-width: min(520px, calc(100vw - 28px));
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 13px;
+  color: #342d20;
+  background: rgba(255, 222, 91, 0.96);
+  border: 1px solid #fff2b6;
+  box-shadow: 0 2px 0 rgba(65, 48, 24, 0.58), 0 5px 14px rgba(27, 39, 38, 0.24);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  text-shadow: 0 1px rgba(255, 255, 255, 0.45);
+  transform: translateX(-50%);
+}
+
+.teapot-hud__announcement-mark {
+  display: grid;
+  width: 19px;
+  height: 19px;
+  flex: 0 0 19px;
+  place-items: center;
+  color: #fff4d1;
+  background: var(--th-red);
+  border: 1px solid #853328;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.teapot-hud__help-note {
+  top: 83px;
+  left: auto;
+  right: 16px;
+  display: grid;
+  justify-content: stretch;
+  gap: 3px;
+  max-width: 245px;
+  padding: 10px 12px;
+  color: #fff4d6;
+  background: rgba(38, 55, 62, 0.96);
+  border-color: #e6c949;
+  text-align: left;
+  text-shadow: 1px 1px rgba(0, 0, 0, 0.5);
+  transform: none;
+}
+
+.teapot-hud__help-note strong {
+  color: #ffdc57;
+  font-size: 12px;
+}
+
+.teapot-hud__help-note span {
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.teapot-hud__bottom {
+  position: absolute;
+  right: 16px;
+  bottom: 13px;
+  left: 16px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.teapot-hud__vitals {
+  display: flex;
+  min-height: 49px;
+  align-items: center;
+  gap: 15px;
+  padding: 6px 12px;
+  color: var(--th-ink);
+  background: var(--th-panel);
+  border-color: var(--th-panel-edge);
+  text-shadow: none;
+}
+
+.teapot-hud__health,
+.teapot-hud__stat {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  column-gap: 6px;
+}
+
+.teapot-hud__health {
+  grid-template-columns: 15px auto;
+}
+
+.teapot-hud__health strong {
+  grid-column: 2;
+  color: #568b3f;
+  font-size: 18px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.teapot-hud__health-symbol {
+  grid-row: span 2;
+  display: grid;
+  width: 14px;
+  height: 14px;
+  place-items: center;
+  color: #fff;
+  background: #65a446;
+  border: 1px solid #3d6e2e;
+  font: 700 13px/1 Tahoma, Verdana, sans-serif;
+}
+
+.teapot-hud__stat {
+  grid-template-columns: auto;
+  gap: 3px;
+}
+
+.teapot-hud__stat strong {
+  color: var(--th-ink);
+  font-size: 16px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.teapot-hud__stat-label {
+  color: #69726c;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+}
+
+.teapot-hud__divider {
+  width: 1px;
+  height: 27px;
+  background: #d5cba9;
+}
+
+.teapot-hud__players {
+  display: flex;
+  min-height: 39px;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  color: #fff5d9;
+  background: rgba(39, 53, 60, 0.91);
+  border-color: rgba(255, 246, 213, 0.68);
+  font-size: 11px;
+  text-shadow: 1px 1px #20282b;
+}
+
+.teapot-hud__players strong {
+  color: #ffdb55;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.teapot-hud__players-glyph {
+  display: flex;
+  height: 15px;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.teapot-hud__players-glyph i {
+  width: 5px;
+  height: 7px;
+  border: 1px solid #433d2c;
+  background: #f5cd47;
+}
+
+.teapot-hud__players-glyph i:first-child {
+  height: 11px;
+  background: #e77c43;
+}
+
+.teapot-hud__players-glyph i:last-child {
+  height: 9px;
+  background: #6bb0b6;
+}
+
+@media (max-width: 760px) {
+  .teapot-hud {
+    padding: 9px;
+  }
+
+  .teapot-hud__top {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 7px;
+  }
+
+  .teapot-hud__world {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .teapot-hud__brand {
+    min-height: 42px;
+    padding: 4px 8px 4px 5px;
+  }
+
+  .teapot-hud__brand-mark {
+    width: 29px;
+    height: 29px;
+    flex-basis: 29px;
+  }
+
+  .teapot-hud__brand-mark span {
+    height: 17px;
+  }
+
+  .teapot-hud__brand-mark span:nth-child(2) {
+    height: 21px;
+  }
+
+  .teapot-hud__brand-copy strong {
+    max-width: 145px;
+    font-size: 12px;
+  }
+
+  .teapot-hud__eyebrow {
+    font-size: 8px;
+  }
+
+  .teapot-hud__map {
+    min-height: 29px;
+    margin: 0;
+    padding: 4px 7px;
+  }
+
+  .teapot-hud__map strong {
+    max-width: 130px;
+  }
+
+  .teapot-hud__round {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 170px;
+    min-height: 45px;
+    gap: 7px;
+    padding: 5px;
+  }
+
+  .teapot-hud__round-copy strong {
+    font-size: 13px;
+  }
+
+  .teapot-hud__timer {
+    min-width: 68px;
+    min-height: 34px;
+    font-size: 17px;
+  }
+
+  .teapot-hud__actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+
+  .teapot-hud__button {
+    min-height: 32px;
+    min-width: 58px;
+  }
+
+  .teapot-hud__announcement,
+  .teapot-hud__help-note {
+    top: 122px;
+  }
+
+  .teapot-hud__help-note {
+    right: 9px;
+  }
+
+  .teapot-hud__bottom {
+    right: 9px;
+    bottom: 9px;
+    left: 9px;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .teapot-hud__vitals {
+    min-height: 43px;
+    gap: 11px;
+    padding: 5px 9px;
+  }
+
+  .teapot-hud__players {
+    min-height: 32px;
+    padding: 4px 8px;
+  }
+}
+
+@media (max-width: 420px) {
+  .teapot-hud__top {
+    grid-template-columns: 1fr;
+  }
+
+  .teapot-hud__world {
+    align-items: center;
+  }
+
+  .teapot-hud__round {
+    grid-column: 1;
+    grid-row: 2;
+    width: min(100%, 260px);
+    min-height: 39px;
+  }
+
+  .teapot-hud__round-copy {
+    grid-template-columns: auto auto;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .teapot-hud__timer {
+    min-height: 29px;
+  }
+
+  .teapot-hud__actions {
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
+
+  .teapot-hud__button {
+    min-width: 35px;
+    padding: 5px 7px;
+    font-size: 0;
+  }
+
+  .teapot-hud__button svg,
+  .teapot-hud__help-symbol {
+    width: 17px;
+    height: 17px;
+  }
+
+  .teapot-hud__announcement,
+  .teapot-hud__help-note {
+    top: 112px;
+  }
+
+  .teapot-hud__vitals {
+    gap: 9px;
+  }
+
+  .teapot-hud__stat-label {
+    font-size: 7px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .teapot-hud__button {
+    transition: none;
+  }
+}

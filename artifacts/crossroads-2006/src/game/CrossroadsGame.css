@@ -1,0 +1,226 @@
+.crossroads-game {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #8caec0;
+  color: #fff;
+  isolation: isolate;
+  user-select: none;
+}
+
+.crossroads-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+}
+
+.crossroads-topline {
+  position: absolute;
+  z-index: 25;
+  top: 0;
+  left: 0;
+  display: flex;
+  width: 100%;
+  height: 28px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.24);
+  background: linear-gradient(rgba(27, 29, 31, 0.79), rgba(12, 14, 15, 0.62));
+  color: #e7e7e7;
+  font: 11px Tahoma, Verdana, Arial, sans-serif;
+  text-shadow: 1px 1px #111;
+  pointer-events: none;
+}
+
+.crossroads-brand {
+  display: flex;
+  min-width: 74px;
+  align-items: center;
+  gap: 5px;
+  font-weight: bold;
+  letter-spacing: 0.04em;
+}
+
+.crossroads-brand i {
+  display: block;
+  width: 13px;
+  height: 13px;
+  transform: rotate(12deg);
+  border: 2px solid #fff;
+  background: #c52c31;
+  box-shadow: inset 0 0 0 2px #c52c31;
+}
+
+.crossroads-title {
+  flex: 1;
+  text-align: center;
+  font-weight: bold;
+}
+
+.crossroads-help {
+  min-width: 290px;
+  text-align: right;
+  color: #dedede;
+}
+
+.crossroads-crosshair {
+  position: absolute;
+  z-index: 15;
+  top: 50%;
+  left: 50%;
+  color: rgba(255, 255, 255, 0.9);
+  font: 16px/1 monospace;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  text-shadow: 1px 1px #333, -1px -1px #333;
+}
+
+.crossroads-crosshair.is-visible {
+  opacity: 1;
+}
+
+.crossroads-crosshair.is-shift-locked {
+  color: #fff;
+  font-size: 19px;
+  text-shadow: 1px 1px #111, -1px -1px #111, 0 0 3px #000;
+}
+
+.crossroads-loading,
+.crossroads-error {
+  position: absolute;
+  z-index: 40;
+  top: 50%;
+  left: 50%;
+  padding: 8px 14px;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: rgba(25, 28, 31, 0.84);
+  color: #fff;
+  font: 12px Tahoma, Verdana, Arial, sans-serif;
+  text-shadow: 1px 1px #111;
+}
+
+.crossroads-error {
+  max-width: min(500px, calc(100vw - 30px));
+  border-color: #a94c42;
+  text-align: center;
+  line-height: 1.5;
+}
+
+@media (max-width: 620px) {
+  .crossroads-topline {
+    height: 25px;
+    padding: 0 7px;
+    font-size: 10px;
+  }
+
+  .crossroads-brand {
+    min-width: auto;
+  }
+
+  .crossroads-help {
+    min-width: 0;
+    max-width: 52%;
+    font-size: 9px;
+  }
+}
+
+
+/* Server-authoritative private-server/moderator panel. */
+.crossroads-admin-panel{position:absolute;z-index:60;top:42px;left:50%;transform:translateX(-50%);width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 64px);overflow:hidden;background:rgba(24,27,32,.97);border:2px solid #b8c7d5;border-radius:4px;box-shadow:0 12px 42px rgba(0,0,0,.58);color:#f1f4f7;font:12px Tahoma,Verdana,Arial,sans-serif;text-shadow:none;}
+.crossroads-admin-panel__header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:12px 14px;background:linear-gradient(#57458a,#30264f);border-bottom:1px solid #9f91ca;}
+.crossroads-admin-panel__header span{font-size:9px;letter-spacing:.14em;font-weight:bold;color:#d7cafa;}.crossroads-admin-panel__header h2{margin:3px 0;font-size:21px;line-height:1.15;color:#fff;}.crossroads-admin-panel__header small{color:#ded5f2;}.crossroads-admin-panel__header>button{width:28px;height:28px;border:1px solid #b7a6dc;background:#211936;color:#fff;font-size:22px;line-height:1;cursor:pointer;}
+.crossroads-admin-panel__body{overflow:auto;max-height:calc(100vh - 145px);padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.crossroads-admin-panel__section{min-width:0;padding:10px;border:1px solid #4a5663;background:rgba(255,255,255,.035);display:flex;flex-direction:column;gap:8px;}.crossroads-admin-panel__section h3{margin:0 0 2px;color:#d9cafa;font-size:12px;text-transform:uppercase;letter-spacing:.05em;}
+.crossroads-admin-panel__section label{display:grid;grid-template-columns:minmax(0,1fr) 78px auto;gap:6px;align-items:center;min-width:0;color:#e5e8ee;}.crossroads-admin-panel__section label select{grid-column:1/-1;width:100%;}.crossroads-admin-panel__section input,.crossroads-admin-panel__section select{min-width:0;width:100%;box-sizing:border-box;border:1px solid #596878;border-radius:2px;background:#161b21;color:#fff;padding:6px;font:inherit;}.crossroads-admin-panel__section label small{display:block;color:#a9b6c5;font-size:9px;}.crossroads-admin-panel button{border:1px solid #9eadd0;border-radius:2px;background:#dfe9f4;color:#1b2631;padding:6px 8px;font:inherit;font-weight:bold;cursor:pointer;}.crossroads-admin-panel button:hover{filter:brightness(1.08);}.crossroads-admin-panel button:disabled{opacity:.4;cursor:not-allowed;}.crossroads-admin-panel .admin-danger{border-color:#c97b7b;background:#7c2c34;color:#fff;}.admin-control-row{display:flex;justify-content:space-between;align-items:center;gap:8px;}.admin-control-row>span{line-height:1.3;}.admin-wide-action{width:100%;}.admin-button-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;}.admin-button-grid .admin-danger{grid-column:1/-1;}.crossroads-admin-panel__notice{grid-column:1/-1;margin:0;padding:8px 10px;background:#202e25;border:1px solid #4d8962;color:#d8f4df;line-height:1.4;}
+@media(max-width:560px){.crossroads-admin-panel__body{grid-template-columns:1fr;}.crossroads-admin-panel__section label{grid-template-columns:minmax(0,1fr) 78px auto;}.crossroads-admin-panel__header h2{font-size:18px;}}
+
+
+.crossroads-connection-error {
+  position: absolute;
+  z-index: 30;
+  top: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(680px, calc(100% - 28px));
+  padding: 10px 14px;
+  color: #fff;
+  background: rgba(86, 28, 30, .92);
+  border: 1px solid rgba(255, 220, 220, .65);
+  border-radius: 8px;
+  box-shadow: 0 5px 22px rgba(0, 0, 0, .28);
+  font: 600 13px/1.45 system-ui, sans-serif;
+  text-align: center;
+  pointer-events: none;
+}
+
+.crossroads-emote-wheel {
+  position: absolute; z-index: 45; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(580px, calc(100% - 30px)); max-height: min(70vh, 560px); overflow: auto;
+  padding: 16px; color: #f7f8fa; background: rgba(23, 29, 38, .97);
+  border: 1px solid rgba(225, 233, 244, .5); border-radius: 12px;
+  box-shadow: 0 18px 58px rgba(0, 0, 0, .48); font: 500 13px/1.45 system-ui, sans-serif;
+}
+.crossroads-emote-wheel header { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.crossroads-emote-wheel header span { color: #aebdd1; letter-spacing: .12em; font-size: 10px; }
+.crossroads-emote-wheel h2 { margin: 2px 0 0; font-size: 22px; }
+.crossroads-emote-wheel header button { border: 1px solid #68778b; border-radius: 7px; padding: 3px 10px; color: white; background: #303b4d; font-size: 21px; cursor: pointer; }
+.crossroads-emote-wheel p { color: #c9d2df; margin: 10px 0 12px; }
+.crossroads-emote-wheel__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.crossroads-emote-wheel__grid button { min-height: 48px; padding: 9px; color: #f8faff; background: #354256; border: 1px solid #697b96; border-radius: 8px; font: 600 12px/1.3 system-ui, sans-serif; cursor: pointer; }
+.crossroads-emote-wheel__grid button:hover, .crossroads-emote-wheel__grid button:focus-visible { background: #4d6485; outline: 2px solid #a2d3ff; outline-offset: 1px; }
+.crossroads-emote-notice { position: absolute; z-index: 35; left: 50%; top: 84px; transform: translateX(-50%); padding: 8px 12px; color: #f8fbff; background: rgba(30, 48, 70, .9); border: 1px solid rgba(200, 225, 255, .6); border-radius: 7px; font: 600 12px/1.35 system-ui, sans-serif; pointer-events: none; }
+@media (max-width: 560px) { .crossroads-emote-wheel__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+
+/* TBFO Update 2: circular, avatar-driven emote picker. */
+.crossroads-emote-wheel { width:min(610px,calc(100% - 24px)); height:min(610px,calc(100vw - 24px),calc(100vh - 24px)); min-height:380px; max-height:calc(100vh - 18px); overflow:hidden; aspect-ratio:1; border-radius:50%; padding:14px; }
+.crossroads-emote-wheel > p { position:relative; z-index:1; max-width:70%; margin:4px auto 0; color:#aab9cb; font-size:10px; text-align:center; }
+.crossroads-emote-wheel__grid { position:absolute; inset:0; display:block; pointer-events:none; border-radius:50%; }
+.crossroads-emote-wheel__grid button { position:absolute; display:flex; width:108px; height:104px; min-height:0; transform:translate(-50%,-50%); flex-direction:column; justify-content:center; align-items:center; gap:2px; overflow:hidden; padding:4px; color:#f8faff; background:rgba(53,66,86,.92); border:1px solid #697b96; border-radius:14px; font:600 10px/1.2 system-ui,sans-serif; cursor:pointer; pointer-events:auto; }
+.crossroads-emote-wheel__grid button:hover,.crossroads-emote-wheel__grid button:focus-visible { background:#4d6485; outline:2px solid #a2d3ff; outline-offset:1px; }
+.crossroads-emote-wheel__grid button span { position:relative; z-index:2; max-width:100%; padding:2px 4px; border-radius:5px; background:rgba(23,29,38,.84); text-align:center; }
+.crossroads-emote-wheel__grid .emote-wheel-3d-preview { width:100%; height:70px; min-height:70px; flex:1 1 auto; }
+.crossroads-emote-wheel__grid .emote-wheel-3d-preview canvas { display:block; width:100%; height:100%; }
+.crossroads-emote-wheel__empty { position:absolute; left:20%; right:20%; top:50%; transform:translateY(-50%); max-width:none !important; color:#fff !important; text-align:center; }
+@media(max-width:560px) {
+  .crossroads-emote-wheel { width:calc(100vw - 18px); height:calc(100vw - 18px); min-height:0; padding:8px; border-radius:50%; }
+  .crossroads-emote-wheel h2 { font-size:16px; }
+  .crossroads-emote-wheel > p { max-width:62%; font-size:8px; }
+  .crossroads-emote-wheel__grid button { width:75px; height:82px; padding:2px; border-radius:10px; font-size:8px; }
+  .crossroads-emote-wheel__grid .emote-wheel-3d-preview { min-height:55px; }
+}
+
+/* Patch 1.6: one WebGL renderer in the emote wheel prevents context exhaustion. */
+.crossroads-emote-wheel__center-preview { position:absolute; z-index:0; left:50%; top:48%; transform:translate(-50%,-50%); width:142px; height:188px; pointer-events:none; opacity:.98; }
+.crossroads-emote-wheel__center-preview .emote-wheel-3d-preview { width:100%; height:100%; min-height:0; }
+.crossroads-emote-wheel__center-preview .emote-wheel-3d-preview canvas { display:block; width:100%; height:100%; }
+.crossroads-emote-wheel__grid button { width:94px; height:66px; z-index:2; background:rgba(43,56,74,.96); }
+.crossroads-emote-wheel__grid button.is-previewing { border-color:#c3e4ff; box-shadow:0 0 0 2px #a2d3ff55,0 5px 18px #0005; }
+.crossroads-emote-wheel__grid button .emote-wheel-choice-mark { display:flex; flex:0 0 auto; align-items:center; justify-content:center; width:22px; height:22px; padding:0; border-radius:50%; color:#d7e8ff; background:#182434; font-size:11px; }
+@media(max-width:560px) { .crossroads-emote-wheel__center-preview { width:100px; height:140px; top:47%; } .crossroads-emote-wheel__grid button { width:70px; height:55px; } }
+
+
+/* Rocket Arena: compact fuel meter for the Rocket Boots tool. */
+.rocket-boots-fuel { position:absolute; z-index:24; left:18px; bottom:92px; width:min(260px,calc(100vw - 36px)); box-sizing:border-box; padding:10px 12px; color:#f8fbff; background:rgba(20,28,40,.91); border:1px solid #8fa5ba; border-radius:5px; box-shadow:0 5px 20px #0005; font:600 12px/1.4 system-ui,sans-serif; }
+.rocket-boots-fuel__title { display:flex; justify-content:space-between; gap:12px; align-items:center; margin-bottom:6px; letter-spacing:.06em; }
+.rocket-boots-fuel__title span { color:#ffe17a; font-variant-numeric:tabular-nums; }
+.rocket-boots-fuel__track { height:9px; overflow:hidden; background:#2c3744; border:1px solid #60758a; border-radius:2px; }
+.rocket-boots-fuel__track span { display:block; height:100%; background:linear-gradient(90deg,#f07834,#ffe17a 60%,#b3e5ff); transition:width .12s linear; }
+.rocket-boots-fuel button { display:block; width:100%; margin-top:8px; padding:6px 8px; color:#17202b; background:#f2d36d; border:1px solid #fff0a9; border-radius:3px; font:700 11px system-ui,sans-serif; cursor:pointer; }
+.rocket-boots-fuel button:disabled { opacity:.45; cursor:not-allowed; }
+.rocket-boots-fuel small { display:block; margin-top:5px; color:#bdc8d4; font-size:10px; font-weight:400; }
+.game-tile-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.rocket-arena-badge-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; margin-top:12px; }
+.rocket-arena-badge { display:flex; align-items:flex-start; gap:10px; padding:12px; border:1px solid var(--border,#c8d0d8); border-radius:6px; background:var(--panel-bg,rgba(127,145,163,.05)); }
+.rocket-arena-badge>span { font-size:24px; }
+.rocket-arena-badge strong { display:block; }
+.rocket-arena-badge p { margin:4px 0 0; color:var(--muted,#687481); font-size:12px; line-height:1.4; }
+.rocket-arena-play-footer { display:flex; justify-content:flex-end; margin-top:18px; }
+@media(max-width:680px) { .game-tile-grid { grid-template-columns:1fr; } .rocket-boots-fuel { left:10px; bottom:82px; width:230px; } }

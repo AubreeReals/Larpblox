@@ -1,0 +1,316 @@
+/*
+ * Update 1.8: the retro 2012 ROBLOX look for the home, game and profile pages (and the chrome around them),
+ * now shared by EVERY theme (Light, Dark, Halloween, Christmas). The layout, fonts, bevels and gradients are common;
+ * each theme only supplies its colours through the --rx-* tokens below.
+ */
+.crossroads-portal {
+  --rx-canvas-a:#cfd4da;--rx-canvas-b:#e4e7ea;
+  --rx-bar-a:#2d78c9;--rx-bar-b:#1a5aa8;--rx-bar-c:#0f4a96;--rx-bar-edge:#082f66;--rx-bar-hov-a:#4a93dd;--rx-bar-hov-b:#2c78c9;--rx-bar-act-a:#0a3c7c;--rx-bar-act-b:#0d4a96;--rx-coin:#ffd34d;
+  --rx-sub-a:#f4f4f4;--rx-sub-b:#dcdcdc;--rx-sub-edge:#a9a9a9;--rx-sub-ink:#333;--rx-sub-link:#0a5dac;
+  --rx-sheet:#fff;--rx-sheet-edge:#a8adb3;--rx-head:#1d1d1d;--rx-eyebrow:#7c7c7c;
+  --rx-panel:#fff;--rx-panel-edge:#a9adb2;--rx-ph-a:#fdfdfd;--rx-ph-b:#e2e4e7;--rx-ph-ink:#222;--rx-ph-hi:#fff;--rx-panel-ink:#444;
+  --rx-accent:#1b6dc1;--rx-link:#0a5dac;
+  --rx-go-a:#6fc23a;--rx-go-b:#4a9d1f;--rx-go-c:#3d8618;--rx-go-edge:#2f6b12;--rx-go-hov-a:#7fd04a;--rx-go-hov-b:#56ad28;--rx-go-hov-c:#459420;
+  --rx-plain-a:#fff;--rx-plain-b:#dcdcdc;--rx-plain-edge:#8c8c8c;--rx-plain-ink:#222;--rx-plain-hov-b:#cfd8e3;--rx-plain-hov-edge:#5f7da0;
+  --rx-field:#fff;--rx-field-edge:#8c8c8c;--rx-field-ink:#222;
+  --rx-card-a:#fff;--rx-card-b:#ececec;--rx-card-edge:#a9adb2;
+  --rx-tab-a:#fafafa;--rx-tab-b:#dcdcdc;--rx-tab-edge:#a9a9a9;--rx-tab-ink:#333;--rx-tab-hov-a:#fff;--rx-tab-hov-b:#e6eef7;
+  --rx-soft-a:#fbfbfb;--rx-soft-b:#ececec;--rx-soft-edge:#c3c3c3;--rx-post-a:#fff;--rx-post-b:#f6f6f6;--rx-post-edge:#c9c9c9;
+  --rx-avail:#2f7d12;--rx-banner-a:#e8f1fb;--rx-banner-b:#cfe0f3;--rx-foot:#666;--rx-foot-edge:#b5b5b5;--rx-shadow:rgba(0,0,0,.18);
+}
+.crossroads-portal:not(.portal-dark):not(.portal-halloween):not(.portal-christmas) {
+  /* Light theme only: Dark, Halloween and Christmas define their own versions of these shared variables. */
+  --ink:#2a2a2a;--muted:#6a6a6a;--blue:#1b6dc1;--blue-deep:#0d4a96;--line:#b5b5b5;--paper:#fff;--soft:#f2f2f2;--canvas:#d9dde2;--link:#0a5dac;
+}
+.crossroads-portal.portal-dark {
+  --rx-canvas-a:#18222e;--rx-canvas-b:#243141;
+  --rx-bar-a:#2b64a6;--rx-bar-b:#1e4d86;--rx-bar-c:#153a6b;--rx-bar-edge:#0c2548;--rx-bar-hov-a:#3b78bf;--rx-bar-hov-b:#2b64a6;--rx-bar-act-a:#0f2f5c;--rx-bar-act-b:#123a72;--rx-coin:#ffd34d;
+  --rx-sub-a:#1c2735;--rx-sub-b:#151e29;--rx-sub-edge:#34455a;--rx-sub-ink:#c5dcf0;--rx-sub-link:#9fc8ef;
+  --rx-sheet:#1f2b3a;--rx-sheet-edge:#3a4a5c;--rx-head:#e5e9ee;--rx-eyebrow:#8fa0b1;
+  --rx-panel:#283646;--rx-panel-edge:#455361;--rx-ph-a:#374a5f;--rx-ph-b:#2c3b4d;--rx-ph-ink:#d6dee6;--rx-ph-hi:rgba(0,0,0,.35);--rx-panel-ink:#c3ced8;
+  --rx-accent:#4f93dc;--rx-link:#9fc8ef;
+  --rx-go-a:#5fae32;--rx-go-b:#418a1c;--rx-go-c:#336f14;--rx-go-edge:#245a0d;--rx-go-hov-a:#6fbe42;--rx-go-hov-b:#4c9a26;--rx-go-hov-c:#3a7d18;
+  --rx-plain-a:#3a4b5e;--rx-plain-b:#2b3a4b;--rx-plain-edge:#536374;--rx-plain-ink:#dbe3ea;--rx-plain-hov-b:#35506e;--rx-plain-hov-edge:#7fa6d0;
+  --rx-field:#253342;--rx-field-edge:#536374;--rx-field-ink:#dbe3ea;
+  --rx-card-a:#2c3b4b;--rx-card-b:#243141;--rx-card-edge:#455361;
+  --rx-tab-a:#34465a;--rx-tab-b:#2a3a4b;--rx-tab-edge:#455361;--rx-tab-ink:#cbd6e0;--rx-tab-hov-a:#3d5269;--rx-tab-hov-b:#31475e;
+  --rx-soft-a:#2c3b4b;--rx-soft-b:#263444;--rx-soft-edge:#455361;--rx-post-a:#2a3949;--rx-post-b:#243141;--rx-post-edge:#3d4c5d;
+  --rx-avail:#7ccf4f;--rx-banner-a:#2a3f57;--rx-banner-b:#223447;--rx-foot:#a3b0bd;--rx-foot-edge:#455361;--rx-shadow:rgba(0,0,0,.45);
+  --rx-t-strong:#9fc8ef;--rx-t-muted:#aab5c0;--rx-t-error:#ff9d8c;--rx-t-ok:#86d36b;--rx-t-price:#ffd779;
+}
+.crossroads-portal.portal-halloween {
+  --rx-canvas-a:#150e1e;--rx-canvas-b:#2a1a3b;
+  --rx-bar-a:#8a3da1;--rx-bar-b:#6a2c82;--rx-bar-c:#3b1a52;--rx-bar-edge:#1e0d2c;--rx-bar-hov-a:#a35bb8;--rx-bar-hov-b:#8a3da1;--rx-bar-act-a:#2c1240;--rx-bar-act-b:#3b1a52;--rx-coin:#ffbd78;
+  --rx-sub-a:#2a1d3a;--rx-sub-b:#170f23;--rx-sub-edge:#65417c;--rx-sub-ink:#ffbd78;--rx-sub-link:#ffbd78;
+  --rx-sheet:#231730;--rx-sheet-edge:#65417c;--rx-head:#fff0dd;--rx-eyebrow:#c9b5d6;
+  --rx-panel:#271b36;--rx-panel-edge:#65417c;--rx-ph-a:#4a3060;--rx-ph-b:#3e284e;--rx-ph-ink:#ffe0bf;--rx-ph-hi:rgba(0,0,0,.35);--rx-panel-ink:#e6d6f2;
+  --rx-accent:#ff9c45;--rx-link:#ffb56c;
+  --rx-go-a:#ffa24d;--rx-go-b:#e07a1f;--rx-go-c:#c4630f;--rx-go-edge:#8f4609;--rx-go-hov-a:#ffb468;--rx-go-hov-b:#ee8a30;--rx-go-hov-c:#d2711c;
+  --rx-plain-a:#4a3060;--rx-plain-b:#382349;--rx-plain-edge:#7a5496;--rx-plain-ink:#ffe0bf;--rx-plain-hov-b:#58396f;--rx-plain-hov-edge:#ff9c45;
+  --rx-field:#21152e;--rx-field-edge:#795493;--rx-field-ink:#ffeddc;
+  --rx-card-a:#332142;--rx-card-b:#2a1d3a;--rx-card-edge:#65417c;
+  --rx-tab-a:#43295a;--rx-tab-b:#33203f;--rx-tab-edge:#65417c;--rx-tab-ink:#ffd9b0;--rx-tab-hov-a:#55356e;--rx-tab-hov-b:#43295a;
+  --rx-soft-a:#332142;--rx-soft-b:#2a1d3a;--rx-soft-edge:#65417c;--rx-post-a:#2d1f3d;--rx-post-b:#271b36;--rx-post-edge:#4e365f;
+  --rx-avail:#ffbd78;--rx-banner-a:#3b2552;--rx-banner-b:#2d1c40;--rx-foot:#b99acb;--rx-foot-edge:#65417c;--rx-shadow:rgba(0,0,0,.5);
+  --rx-t-strong:#ffbd78;--rx-t-muted:#c9b5d6;--rx-t-error:#ff9d8c;--rx-t-ok:#9be07a;--rx-t-price:#ffd18a;
+}
+.crossroads-portal.portal-christmas {
+  --ink:#2c3a31;--muted:#627268;--blue:#b81d2c;--blue-deep:#8f1220;--line:#c3d3c7;--paper:#fff;--soft:#f4f8f5;--canvas:#dcebf3;--link:#17692f;
+  --rx-canvas-a:#b9d4e5;--rx-canvas-b:#eaf3f8;
+  --rx-bar-a:#dc3743;--rx-bar-b:#b81d2c;--rx-bar-c:#8f1220;--rx-bar-edge:#5e0a14;--rx-bar-hov-a:#ef5c66;--rx-bar-hov-b:#d3313d;--rx-bar-act-a:#6e0c18;--rx-bar-act-b:#8f1220;--rx-coin:#ffe58a;
+  --rx-sub-a:#ffffff;--rx-sub-b:#dfeee3;--rx-sub-edge:#7fb48e;--rx-sub-ink:#1e5a30;--rx-sub-link:#17692f;
+  --rx-sheet:#fff;--rx-sheet-edge:#a9c4b1;--rx-head:#14502a;--rx-eyebrow:#a0414b;
+  --rx-panel:#fff;--rx-panel-edge:#a9c4b1;--rx-ph-a:#ffffff;--rx-ph-b:#d9eddf;--rx-ph-ink:#14502a;--rx-ph-hi:#fff;--rx-panel-ink:#44504a;
+  --rx-accent:#1e8a3a;--rx-link:#17692f;
+  --rx-go-a:#ea5a64;--rx-go-b:#c4202e;--rx-go-c:#a3131f;--rx-go-edge:#70090f;--rx-go-hov-a:#f2727b;--rx-go-hov-b:#d22f3c;--rx-go-hov-c:#b01b28;
+  --rx-plain-a:#fff;--rx-plain-b:#f3e0e1;--rx-plain-edge:#b98e91;--rx-plain-ink:#6a1119;--rx-plain-hov-b:#dff0e4;--rx-plain-hov-edge:#1e8a3a;
+  --rx-field:#fff;--rx-field-edge:#9bb5a2;--rx-field-ink:#222;
+  --rx-card-a:#fff;--rx-card-b:#eef6f0;--rx-card-edge:#a9c4b1;
+  --rx-tab-a:#fff;--rx-tab-b:#dcebdf;--rx-tab-edge:#a1bfa9;--rx-tab-ink:#14502a;--rx-tab-hov-a:#fff;--rx-tab-hov-b:#fbe3e5;
+  --rx-soft-a:#fff;--rx-soft-b:#eef6f0;--rx-soft-edge:#bcd3c2;--rx-post-a:#fff;--rx-post-b:#f6faf7;--rx-post-edge:#cfdcd2;
+  --rx-avail:#1e8a3a;--rx-banner-a:#fdecee;--rx-banner-b:#f3cdd1;--rx-foot:#5f7466;--rx-foot-edge:#a9c4b1;--rx-shadow:rgba(40,60,50,.22);
+  --rx-t-strong:#14502a;--rx-t-muted:#5f7466;--rx-t-error:#b3202c;--rx-t-ok:#1e8a3a;--rx-t-price:#8a5d10;
+}
+
+/* Halloween versions of the Dark-theme rules that Halloween was missing (Update 1.8). Colours are mapped from the Dark palette. */
+.portal-halloween .profile-skeleton { color:var(--ink);background:#392846;border-color:#65417c; }
+.portal-halloween .game-tile-copy > span:not(.game-label) { color:#dabb9f; }
+.portal-halloween .detail-panel > p { color:#dabb9f; }
+.portal-halloween .page-title p { color:#dabb9f; }
+.portal-halloween .profile-name > span { color:#dabb9f; }
+.portal-halloween .customizer-preview { background:#3e284e; }
+.portal-halloween .profile-content { background-color:#483456;border-color:#574663; }
+.portal-halloween .profile-content .profile-overview { background:rgba(40,54,70,.92);border-color:#574663; }
+.portal-halloween .profile-content .profile-bio { background:rgba(40,54,70,.92);border-color:#574663; }
+.portal-halloween .profile-bio { border-color:#574663; }
+.portal-halloween .crossroads-badge { background:#1a1224;border-color:#5c4b69;color:#f3e3d5; }
+.portal-halloween .crossroads-badge.is-earned { background:#403a2a;border-color:#9c8743;color:#f1e1aa; }
+.portal-halloween .crossroads-badge p { color:#d8bba2; }
+.portal-halloween .crossroads-badge__icon { background:#493657;border-color:#655272; }
+.portal-halloween .patch-notes-card { background:#22162f;border-color:#65417c; }
+.portal-halloween .patch-notes-card > ul { color:#efddcd; }
+.portal-halloween .patch-notes-footnote { color:#e4c8b0!important;background:#3e284e; }
+.portal-halloween .conversation-list { color:var(--ink);background:#2a1d3a;border-color:#65417c; }
+.portal-halloween .conversation-window { color:var(--ink);background:#2a1d3a;border-color:#65417c; }
+.portal-halloween .managed-private-server__summary strong { color:#f8edff; }
+.portal-halloween .private-server-code-row code { color:#f8edff; }
+.portal-halloween .conversation-window__heading h2 { color:#f8edff; }
+.portal-halloween .send-message-form { background:#22162f; }
+.portal-halloween .theme-choice button { color:#f3decc;background:#2a1d3a;border-color:#795493; }
+.portal-halloween .theme-choice button.chosen { color:#fff1dd;background:#513565;border-color:#eea361; }
+.portal-halloween .feed-empty { color:#f1d6d1;background:#432e30;border-color:#80524f; }
+.portal-halloween .forum-list-heading { background:#3e284e;color:#ffe3c0;border-color:#795493; }
+.portal-halloween .forum-compose__lock { background:#3e284e;color:#ffe3c0;border-color:#795493; }
+.portal-halloween .forum-reply-form { background:#3e284e;color:#ffe3c0;border-color:#795493; }
+.portal-halloween .forum-signin-note { background:#3e284e;color:#ffe3c0;border-color:#795493; }
+.portal-halloween .forum-resolved-note { background:#3e284e;color:#ffe3c0;border-color:#795493; }
+.portal-halloween .forum-detail-welcome h2 { color:#f4e7ff; }
+.portal-halloween .forum-search { color:#f4e7ff;border-color:#795493;background:#1a1224; }
+.portal-halloween .forum-author-line button { color:#ffcc9f; }
+.portal-halloween .forum-reply-content button { color:#ffcc9f; }
+.portal-halloween .forum-detail-top { color:#c9b5d6; }
+.portal-halloween .forum-author-line small { color:#c9b5d6; }
+.portal-halloween .forum-reply-content time { color:#c9b5d6; }
+.portal-halloween input:not([type="file"]) { color:#f6e9ff;border-color:#795493;background:#1a1224; }
+.portal-halloween textarea { color:#f6e9ff;border-color:#795493;background:#1a1224; }
+.portal-halloween select { color:#f6e9ff;border-color:#795493;background:#1a1224; }
+.portal-halloween .status-post { color:#f5e4d6;border-color:#65417c;background:#2a1d3a; }
+.portal-halloween .status-post-heading button { color:#f5e4d6; }
+.portal-halloween .status-post > p { color:#f5e4d6; }
+.portal-halloween .messages-dock__signin p { color:#e7cdb6; }
+.portal-halloween .forum-detail-welcome > div span { color:#ffeddc;background-color:#2a1d3a;border-color:#795493; }
+.portal-halloween .forum-replies-header strong span { color:#ffeddc;background-color:#2a1d3a;border-color:#795493; }
+.portal-halloween .status-post-heading time { color:#dcbb9e; }
+.portal-halloween .status-post time { color:#dcbb9e; }
+.portal-halloween .patch-notes-archive__versions button { color:var(--ink);border-color:var(--line);background:var(--paper); }
+.portal-halloween .friends-status-card { color:var(--ink);border-color:var(--line);background:var(--paper); }
+.portal-halloween .patch-notes-archive__versions { background:var(--soft); }
+.portal-halloween .patch-notes-archive__content .patch-notes-meta { background:var(--soft); }
+.portal-halloween .character-inventory-heading p { color:#cbb4dc; }
+.portal-halloween .catalog-art { background-color:#21152d;border-color:#65417c; }
+.portal-halloween .character-custom-preview { background-color:#21152d;border-color:#65417c; }
+.portal-halloween .character-preview-stage { border-color:#65417c;background:radial-gradient(circle,#4b315b 0,#241831 72%); }
+
+.crossroads-portal { color: var(--ink); font: 13px/1.45 Arial, Helvetica, sans-serif; background: var(--rx-canvas-a) linear-gradient(var(--rx-canvas-a), var(--rx-canvas-b) 220px); }
+.crossroads-portal a { color: var(--rx-link); }
+
+/* ---- Header: coloured bar, bold white links, a lighter "sub" strip below ---- */
+.crossroads-portal .portal-header { box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35); }
+.crossroads-portal .portal-topbar { background: linear-gradient(var(--rx-bar-a) 0%, var(--rx-bar-b) 52%, var(--rx-bar-c) 100%); border-bottom: 1px solid var(--rx-bar-edge); }
+.crossroads-portal .portal-topbar-inner { max-width: 980px; min-height: 42px; }
+.crossroads-portal .portal-brand { font: bold 21px 'Comic Sans MS', 'Trebuchet MS', Arial, sans-serif; letter-spacing: -0.5px; text-shadow: 0 2px 0 var(--rx-bar-edge); }
+.crossroads-portal .brand-mark { border-radius: 3px; background: linear-gradient(#fff, #d5dfec); border: 1px solid var(--rx-bar-edge); }
+.crossroads-portal .portal-main-nav { height: 42px; }
+.crossroads-portal .portal-main-nav button { padding: 0 14px; font-size: 14px; font-weight: bold; color: #fff; text-shadow: 0 1px 1px var(--rx-bar-edge); border-left: 1px solid rgba(255, 255, 255, 0.12); border-right: 1px solid rgba(0, 0, 0, 0.18); }
+.crossroads-portal .portal-main-nav button:hover { background: linear-gradient(var(--rx-bar-hov-a), var(--rx-bar-hov-b)); }
+.crossroads-portal .portal-main-nav button.active { background: linear-gradient(var(--rx-bar-act-a), var(--rx-bar-act-b)); box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35); }
+.crossroads-portal .global-search input { height: 27px; border: 1px solid var(--rx-bar-edge); border-radius: 3px; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25); font-size: 12px; }
+.crossroads-portal .topbar-currency { color: var(--rx-coin); font-weight: bold; text-shadow: 0 1px 1px var(--rx-bar-edge); }
+.crossroads-portal .portal-subbar { background: linear-gradient(var(--rx-sub-a), var(--rx-sub-b)); border-bottom: 1px solid var(--rx-sub-edge); color: var(--rx-sub-ink); }
+.crossroads-portal .portal-subbar-inner { max-width: 980px; }
+.crossroads-portal .subbar-links button { color: var(--rx-sub-link); font-weight: bold; }
+
+/* ---- Page container: a sheet on the canvas ---- */
+.crossroads-portal .portal-content { max-width: 980px; margin: 14px auto 26px; padding: 14px 16px 18px; background: var(--rx-sheet); border: 1px solid var(--rx-sheet-edge); border-radius: 4px; box-shadow: 0 1px 4px var(--rx-shadow); }
+.crossroads-portal .portal-content > h1,
+.crossroads-portal .home-page > h1,
+.crossroads-portal .page-title { margin: 2px 0 12px; color: var(--rx-head); font: bold 26px 'Comic Sans MS', 'Trebuchet MS', Arial, sans-serif; letter-spacing: -0.3px; }
+.crossroads-portal .eyebrow { color: var(--rx-eyebrow); font-size: 11px; font-weight: bold; letter-spacing: 1px; }
+
+/* ---- Panels: gradient title bars ---- */
+.crossroads-portal .classic-panel { border: 1px solid var(--rx-panel-edge); border-radius: 3px; background: var(--rx-panel); box-shadow: 0 1px 2px var(--rx-shadow); }
+.crossroads-portal .classic-panel h2 { padding: 8px 11px; border-bottom: 1px solid var(--rx-panel-edge); color: var(--rx-ph-ink); background: linear-gradient(var(--rx-ph-a), var(--rx-ph-b)); font-size: 14px; font-weight: bold; text-shadow: 0 1px var(--rx-ph-hi); }
+.crossroads-portal .classic-panel > p,
+.crossroads-portal .classic-panel > ul { color: var(--rx-panel-ink); font-size: 12px; }
+
+/* ---- Buttons ---- */
+.crossroads-portal .classic-button,
+.crossroads-portal .status-form button { min-height: 30px; padding: 5px 16px; border: 1px solid var(--rx-go-edge); border-radius: 4px; color: #fff; background: linear-gradient(var(--rx-go-a) 0%, var(--rx-go-b) 55%, var(--rx-go-c) 100%); box-shadow: inset 0 1px rgba(255, 255, 255, 0.45), 0 1px 2px rgba(0, 0, 0, 0.25); font-size: 13px; font-weight: bold; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.4); }
+.crossroads-portal .classic-button:hover:not(:disabled) { background: linear-gradient(var(--rx-go-hov-a) 0%, var(--rx-go-hov-b) 55%, var(--rx-go-hov-c) 100%); }
+.crossroads-portal .classic-button:active:not(:disabled) { box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35); }
+.crossroads-portal .plain-button { min-height: 26px; padding: 3px 12px; border: 1px solid var(--rx-plain-edge); border-radius: 4px; color: var(--rx-plain-ink); background: linear-gradient(var(--rx-plain-a), var(--rx-plain-b)); box-shadow: inset 0 1px rgba(255, 255, 255, 0.35); font-size: 12px; font-weight: bold; }
+.crossroads-portal .plain-button:hover { background: linear-gradient(var(--rx-plain-a), var(--rx-plain-hov-b)); border-color: var(--rx-plain-hov-edge); }
+.crossroads-portal .play-game { min-width: 150px; min-height: 44px; font-size: 20px; border-radius: 5px; letter-spacing: 0.3px; }
+
+/* ---- Home ---- */
+.crossroads-portal .home-columns { gap: 14px; }
+.crossroads-portal .account-avatar-card { border: 1px solid var(--rx-card-edge); border-radius: 3px; background: linear-gradient(var(--rx-card-a), var(--rx-card-b)); color: var(--rx-link); font-weight: bold; box-shadow: 0 1px 2px var(--rx-shadow); }
+.crossroads-portal .feed-area h2,
+.crossroads-portal .recent-games > h2,
+.crossroads-portal .home-main > h2 { margin: 0 0 8px; padding: 6px 2px 4px; border-bottom: 2px solid var(--rx-accent); color: var(--rx-head); font-size: 17px; }
+.crossroads-portal .status-form input { height: 30px; border: 1px solid var(--rx-field-edge); border-radius: 3px; background: var(--rx-field); color: var(--rx-field-ink); box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2); font-size: 13px; }
+.crossroads-portal .feed-filters button { border: 1px solid var(--rx-tab-edge); border-radius: 3px 3px 0 0; background: linear-gradient(var(--rx-tab-a), var(--rx-tab-b)); color: var(--rx-tab-ink); font-weight: bold; }
+.crossroads-portal .feed-filters button.is-selected { background: var(--rx-sheet); color: var(--rx-link); border-bottom-color: var(--rx-sheet); }
+.crossroads-portal .status-post { border: 1px solid var(--rx-post-edge); border-radius: 3px; background: linear-gradient(var(--rx-post-a), var(--rx-post-b)); }
+.crossroads-portal .status-post__avatar { border: 1px solid var(--rx-panel-edge); border-radius: 3px; background: var(--rx-card-b); }
+.crossroads-portal .game-tile,
+.crossroads-portal .favorite-game-tile { border: 1px solid var(--rx-panel-edge); border-radius: 3px; background: var(--rx-panel); box-shadow: 0 1px 3px var(--rx-shadow); transition: box-shadow 0.12s, border-color 0.12s; }
+.crossroads-portal .game-tile:hover,
+.crossroads-portal .favorite-game-tile:hover { border-color: var(--rx-accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--rx-accent) 38%, transparent); }
+.crossroads-portal .game-tile-copy strong { color: var(--rx-link); font-size: 17px; }
+.crossroads-portal .game-label { display: inline-block; padding: 1px 6px; border-radius: 2px; background: var(--rx-accent); color: #fff; font-size: 10px; font-weight: bold; letter-spacing: 0.5px; }
+.crossroads-portal .patch-notes-card,
+.crossroads-portal .patch-notes-collapsed { border-left: 4px solid var(--rx-accent); }
+
+/* ---- Game page ---- */
+.crossroads-portal .detail-hero { border: 1px solid var(--rx-panel-edge); border-radius: 3px; background: var(--rx-panel); box-shadow: 0 1px 3px var(--rx-shadow); }
+.crossroads-portal .detail-summary { background: linear-gradient(var(--rx-soft-a), var(--rx-soft-b)); border-top: 1px solid var(--rx-soft-edge); }
+.crossroads-portal .detail-title { color: var(--rx-head); font: bold 30px 'Comic Sans MS', 'Trebuchet MS', Arial, sans-serif; text-shadow: 0 1px var(--rx-ph-hi); }
+.crossroads-portal .detail-icon { border: 2px solid #fff; border-radius: 4px; box-shadow: 0 0 0 1px var(--rx-panel-edge), 0 2px 4px rgba(0, 0, 0, 0.3); }
+.crossroads-portal .detail-tabs { gap: 3px; margin-top: 16px; border-bottom: 1px solid var(--rx-plain-edge); }
+.crossroads-portal .detail-tabs button { padding: 9px 20px; border: 1px solid var(--rx-tab-edge); border-bottom: 0; border-radius: 4px 4px 0 0; color: var(--rx-tab-ink); background: linear-gradient(var(--rx-tab-a), var(--rx-tab-b)); font-size: 14px; font-weight: bold; }
+.crossroads-portal .detail-tabs button:hover { background: linear-gradient(var(--rx-tab-hov-a), var(--rx-tab-hov-b)); }
+.crossroads-portal .detail-tabs button.selected { margin-bottom: -1px; color: var(--rx-link); background: var(--rx-panel); border-color: var(--rx-plain-edge); }
+.crossroads-portal .detail-panel { border: 1px solid var(--rx-plain-edge); border-top: 0; background: var(--rx-panel); padding: 14px 16px; }
+.crossroads-portal .game-about-heading { color: var(--rx-head); font-size: 18px; border-bottom: 2px solid var(--rx-accent); padding-bottom: 4px; }
+.crossroads-portal .place-facts,
+.crossroads-portal .game-stat-bar { border: 1px solid var(--rx-soft-edge); border-radius: 3px; background: linear-gradient(var(--rx-soft-a), var(--rx-soft-b)); }
+.crossroads-portal .server-discovery-card,
+.crossroads-portal .managed-private-server { border: 1px solid var(--rx-panel-edge); border-radius: 3px; background: linear-gradient(var(--rx-card-a), var(--rx-card-b)); }
+.crossroads-portal .availability { color: var(--rx-avail); font-weight: bold; }
+
+/* ---- Profile page ---- */
+.crossroads-portal .profile-banner { border-bottom: 3px solid var(--rx-accent); background: linear-gradient(var(--rx-banner-a), var(--rx-banner-b)); }
+.crossroads-portal .profile-overview { border: 1px solid var(--rx-panel-edge); border-radius: 3px; background: linear-gradient(var(--rx-card-a), var(--rx-card-b)); box-shadow: 0 1px 3px var(--rx-shadow); }
+.crossroads-portal .profile-avatar-wrap { border: 1px solid var(--rx-panel-edge); border-radius: 3px; background: linear-gradient(var(--rx-card-a), var(--rx-card-b)); box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.08); }
+.crossroads-portal .profile-name { color: var(--rx-head); font: bold 28px 'Comic Sans MS', 'Trebuchet MS', Arial, sans-serif; }
+.crossroads-portal .relationship-pill { padding: 2px 9px; border: 1px solid var(--rx-go-edge); border-radius: 3px; color: #fff; background: linear-gradient(var(--rx-go-a), var(--rx-go-b)); font-size: 11px; font-weight: bold; }
+.crossroads-portal .profile-bio,
+.crossroads-portal .favorite-games-section,
+.crossroads-portal .crossroads-profile-badges { margin-top: 14px; }
+.crossroads-portal .customizer-preview,
+.crossroads-portal .setting-section { border: 1px solid var(--rx-panel-edge); border-radius: 3px; background: linear-gradient(var(--rx-card-a), var(--rx-card-b)); }
+
+/* ---- Form controls ---- */
+.crossroads-portal input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file'], [type='button'], [type='submit'], [type='image'], [type='hidden'])),
+.crossroads-portal textarea,
+.crossroads-portal select { border: 1px solid var(--rx-field-edge); border-radius: 3px; background: var(--rx-field); color: var(--rx-field-ink); box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.18); }
+.crossroads-portal .portal-footer { color: var(--rx-foot); border-top: 1px solid var(--rx-foot-edge); }
+
+/* =====================================================================================================
+ * Update 1.8: Christmas theme. White pages, red bars and buttons, green trim, plus decorations
+ * (candy-cane edge, string lights, falling snow, a Christmas tree and presents).
+ * ===================================================================================================== */
+.crossroads-portal.portal-christmas { background: var(--rx-canvas-a) linear-gradient(#a9c9de, #dcebf3 340px, #eaf3f8); }
+.crossroads-portal.portal-christmas .portal-topbar { border-bottom: 0; position: relative; }
+/* Candy-cane trim along the bottom of the red bar. */
+.crossroads-portal.portal-christmas .portal-topbar::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: repeating-linear-gradient(135deg, #fff 0 7px, #c8202f 7px 14px); border-top: 1px solid var(--rx-bar-edge); border-bottom: 1px solid var(--rx-bar-edge); }
+.crossroads-portal.portal-christmas .portal-subbar { border-bottom: 2px solid #2d8a45; }
+/* A strand of string lights hanging under the header. */
+.crossroads-portal.portal-christmas .portal-header { position: relative; }
+.crossroads-portal.portal-christmas .portal-header::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 18px; z-index: 30; pointer-events: none;
+  background:
+    radial-gradient(circle 4.5px at 12px 11px, #ff3d3d 55%, transparent 62%) 0 0 / 96px 18px repeat-x,
+    radial-gradient(circle 4.5px at 36px 12px, #ffd23f 55%, transparent 62%) 0 0 / 96px 18px repeat-x,
+    radial-gradient(circle 4.5px at 60px 11px, #35c759 55%, transparent 62%) 0 0 / 96px 18px repeat-x,
+    radial-gradient(circle 4.5px at 84px 12px, #3da0ff 55%, transparent 62%) 0 0 / 96px 18px repeat-x,
+    linear-gradient(#24402c, #24402c) 0 3px / 100% 2px no-repeat;
+  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.9)); animation: xmas-twinkle 1.8s steps(1, end) infinite; }
+.crossroads-portal.portal-christmas .portal-content { margin-top: 26px; border-top: 3px solid #2d8a45; }
+.crossroads-portal.portal-christmas .classic-panel h2::before { content: '\2744\00a0'; color: #7fb48e; }
+.crossroads-portal.portal-christmas .game-label { background: #1e8a3a; }
+.crossroads-portal.portal-christmas .portal-footer { position: relative; }
+.crossroads-portal.portal-christmas .portal-footer::before { content: '\1F384  Happy Holidays  \1F381'; display: block; text-align: center; color: #b81d2c; font-weight: bold; margin-bottom: 4px; }
+
+.xmas-decor { pointer-events: none; }
+.xmas-snow { position: fixed; inset: 0; z-index: 45; overflow: hidden; pointer-events: none; }
+.xmas-snow::before, .xmas-snow::after { content: ''; position: absolute; left: 0; right: 0; top: -300px; bottom: 0;
+  background-image:
+    radial-gradient(circle 3px at 20px 30px, #fff 45%, #9fc3de 62%, transparent 70%),
+    radial-gradient(circle 2px at 70px 110px, #fff 45%, #9fc3de 62%, transparent 70%),
+    radial-gradient(circle 3.5px at 130px 60px, #fff 45%, #9fc3de 62%, transparent 70%),
+    radial-gradient(circle 2px at 180px 150px, #fff 45%, #9fc3de 62%, transparent 70%),
+    radial-gradient(circle 2.5px at 240px 20px, #fff 45%, #9fc3de 62%, transparent 70%),
+    radial-gradient(circle 3px at 290px 120px, #fff 45%, #9fc3de 62%, transparent 70%);
+  background-size: 320px 300px; animation: xmas-fall 16s linear infinite; opacity: 0.95; }
+.xmas-snow::after { background-size: 210px 240px; background-position: 90px 40px; animation-duration: 11s; opacity: 0.8; }
+@keyframes xmas-fall { from { transform: translateY(0); } to { transform: translateY(300px); } }
+@keyframes xmas-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.72; } }
+
+/* A little Christmas tree and presents in the corner. */
+.xmas-tree { position: fixed; left: 14px; bottom: 0; width: 118px; height: 150px; z-index: 44; pointer-events: none; }
+.xmas-tree i { position: absolute; display: block; }
+.xmas-tree .t1, .xmas-tree .t2, .xmas-tree .t3 { left: 50%; transform: translateX(-50%); background: linear-gradient(#2f9e4f, #17692f); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.xmas-tree .t1 { top: 14px; width: 54px; height: 44px; }
+.xmas-tree .t2 { top: 42px; width: 80px; height: 52px; }
+.xmas-tree .t3 { top: 78px; width: 106px; height: 56px; }
+.xmas-tree .trunk { left: 50%; bottom: 0; width: 16px; height: 18px; transform: translateX(-50%); background: #6b4426; border-radius: 2px; }
+.xmas-tree .star { left: 50%; top: 0; width: 22px; height: 22px; transform: translateX(-50%); background: #ffd23f; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); filter: drop-shadow(0 0 4px #ffe58a); }
+.xmas-tree .bulbs { inset: 14px 0 18px 0; background:
+    radial-gradient(circle 4px at 52px 52px, #ff3d3d 60%, transparent 66%),
+    radial-gradient(circle 4px at 36px 86px, #3da0ff 60%, transparent 66%),
+    radial-gradient(circle 4px at 70px 80px, #ffd23f 60%, transparent 66%),
+    radial-gradient(circle 4px at 24px 118px, #ffd23f 60%, transparent 66%),
+    radial-gradient(circle 4px at 58px 112px, #ff3d3d 60%, transparent 66%),
+    radial-gradient(circle 4px at 88px 122px, #3da0ff 60%, transparent 66%);
+  animation: xmas-twinkle 1.4s steps(1, end) infinite; }
+.xmas-tree .gift1 { left: 100px; bottom: 0; width: 26px; height: 20px; background: linear-gradient(90deg, transparent 11px, #ffd23f 11px 15px, transparent 15px), #c8202f; border-radius: 2px; }
+.xmas-tree .gift2 { left: -6px; bottom: 0; width: 22px; height: 16px; background: linear-gradient(90deg, transparent 8px, #fff 8px 12px, transparent 12px), #1e8a3a; border-radius: 2px; }
+@media (max-width: 1180px) { .xmas-tree { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .xmas-snow::before, .xmas-snow::after, .crossroads-portal.portal-christmas .portal-header::after, .xmas-tree .bulbs { animation: none; }
+}
+
+/* Theme picker: four choices now, so let them wrap on narrow screens. */
+.crossroads-portal .theme-choice { flex-wrap: wrap; }
+.crossroads-portal .theme-choice button.christmas-theme-choice { border-color: #c4202e; }
+.crossroads-portal .theme-choice button.christmas-theme-choice.chosen { color: #fff; background: linear-gradient(#dc3743, #a3131f); border-color: #70090f; box-shadow: inset 0 0 0 1px #2d8a45; }
+
+
+/* ---- Text colours that follow the theme (Update 1.8) ----
+ * Many older rules hard-coded mid-blue / grey text for the light page, which turned unreadable on dark panels, and
+ * a few light surfaces kept the theme's light text colour. These rules give every such element a theme colour. */
+.crossroads-portal:is(.portal-dark, .portal-halloween, .portal-christmas) :is(.game-tile-copy b, .recently-played-card__copy b, .portal-footer b, .crossroads-badges-catalog h3, .customizer-preview > strong, .customizer-preview > span, .server-actions strong, .empty-store strong, .catalog-empty strong, .following-strip h3, .crossroads-badge h3) { color: var(--rx-t-strong); }
+.crossroads-portal:is(.portal-dark, .portal-halloween, .portal-christmas) :is(.place-facts dd, .setting-section > label, .media-field, .social-row small, .badge-page-stats dt, .badge-detail-art small, .catalog-toolbar label, .inventory-controls > label, .inventory-extra label, .search-note, .hint) { color: var(--rx-t-muted); }
+.crossroads-portal:is(.portal-dark, .portal-halloween, .portal-christmas) :is(.search-note.error, .friends-status-bar__message.is-error, .profile-block-button, .inline-error, .forum-error) { color: var(--rx-t-error); }
+.crossroads-portal:is(.portal-dark, .portal-halloween, .portal-christmas) :is(.success-copy, .inline-success) { color: var(--rx-t-ok); }
+.crossroads-portal:is(.portal-dark, .portal-halloween, .portal-christmas) .catalog-price { color: var(--rx-t-price); }
+/* Light surfaces that were never given a dark version: give them a themed surface and readable text. */
+.crossroads-portal:is(.portal-dark, .portal-halloween) :is(.large-avatar, .social-list, .following-chip, .badge-page-status:not(.is-earned), .badge-page-stats dl div, .badge-page-related-item, .server-discovery__heading > span, .game-stat-bar > div) { color: var(--rx-panel-ink); background: linear-gradient(var(--rx-soft-a), var(--rx-soft-b)); border-color: var(--rx-soft-edge); }
+.crossroads-portal:is(.portal-dark, .portal-halloween) :is(.settings-menu a:hover, .forum-thread-card:hover, .patch-notes-archive-toggle:hover, .forum-thread-owner-actions button:hover, .forum-reply-actions button:hover, .badge-detail-menu button:hover, .catalog-browse-sections button:hover, .catalog-subcategories button:hover, .badge-page-related-item:hover) { color: var(--rx-ph-ink); background: var(--rx-tab-hov-b); border-color: var(--rx-plain-hov-edge); }
+
+.crossroads-portal input::placeholder, .crossroads-portal textarea::placeholder { color: var(--rx-t-muted, #7b8794); opacity: 1; }
+.crossroads-portal select option { background: var(--rx-field); color: var(--rx-field-ink); }
+
+/* Polygon badge medals inside the badge pop-up. */
+.crossroads-portal .badge-detail-art .sfoth-badge-icon { width: 88px; height: 88px; display: block; }

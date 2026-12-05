@@ -1,0 +1,14 @@
+.bf-prompt { position: fixed; inset: 0; z-index: 3000; display: grid; place-items: center; background: rgba(0, 0, 0, .45); font-family: Arial, Helvetica, sans-serif; }
+.bf-prompt__window { width: min(380px, calc(100vw - 24px)); color: #222; background: #f4f4f4; border: 1px solid #1b1b1b; box-shadow: 0 6px 24px rgba(0, 0, 0, .55); }
+.bf-prompt__title { padding: 6px 10px; color: #fff; background: #0d69ac; font-weight: bold; font-size: 14px; }
+.bf-prompt__body { display: flex; align-items: center; gap: 12px; padding: 16px 14px 8px; }
+.bf-prompt__body p { margin: 0; font-size: 15px; line-height: 1.35; }
+.bf-prompt__body span { color: #555; }
+.bf-prompt__icon { flex: 0 0 44px; width: 44px; height: 44px; }
+.bf-prompt__error { margin: 0; padding: 0 14px 6px; color: #b3261e; font-size: 13px; }
+.bf-prompt__actions { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 14px 14px; }
+.bf-prompt__actions button { min-width: 78px; padding: 6px 12px; color: #222; background: #e0e0e0; border: 1px solid #777; font: bold 13px Arial, Helvetica, sans-serif; cursor: pointer; }
+.bf-prompt__actions button:hover:not(:disabled) { background: #ececec; }
+.bf-prompt__actions button:disabled { opacity: .6; cursor: default; }
+.bf-prompt__actions .bf-prompt__accept { color: #fff; background: #3a8a1e; border-color: #1f5a0d; }
+.bf-prompt__actions .bf-prompt__accept:hover:not(:disabled) { background: #4aa128; }

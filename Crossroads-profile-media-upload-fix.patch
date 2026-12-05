@@ -1,0 +1,283 @@
+diff --git a/artifacts/api-server/src/lib/objectStorage.ts b/artifacts/api-server/src/lib/objectStorage.ts
+index eb03a2b..f5d9193 100644
+--- a/artifacts/api-server/src/lib/objectStorage.ts
++++ b/artifacts/api-server/src/lib/objectStorage.ts
+@@ -133,6 +133,30 @@ export class ObjectStorageService {
+     });
+   }
+ 
++  /**
++   * Store a profile-media file through the API server instead of requiring the
++   * browser to PUT directly to a signed Google Cloud Storage URL. This avoids
++   * cross-origin/CORS failures while keeping all objects scoped to their owner.
++   */
++  async saveProfileMediaUpload(
++    ownerId: string,
++    contentType: string,
++    contents: Buffer,
++  ): Promise<string> {
++    const privateObjectDir = this.getPrivateObjectDir();
++    const objectId = randomUUID();
++    const fullPath = `${privateObjectDir}/uploads/${encodeURIComponent(ownerId)}/${objectId}`;
++    const { bucketName, objectName } = parseObjectPath(fullPath);
++    const objectFile = objectStorageClient.bucket(bucketName).file(objectName);
++
++    await objectFile.save(contents, {
++      resumable: false,
++      metadata: { contentType },
++    });
++
++    return `/objects/uploads/${encodeURIComponent(ownerId)}/${objectId}`;
++  }
++
+   async getObjectEntityFile(objectPath: string): Promise<File> {
+     if (!objectPath.startsWith('/objects/')) {
+       throw new ObjectNotFoundError();
+diff --git a/artifacts/api-server/src/routes/storage.ts b/artifacts/api-server/src/routes/storage.ts
+index 91bd548..bf9a94c 100644
+--- a/artifacts/api-server/src/routes/storage.ts
++++ b/artifacts/api-server/src/routes/storage.ts
+@@ -35,6 +35,103 @@ const AUDIO_TYPES = new Set([
+ const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+ const MAX_AUDIO_BYTES = 4 * 1024 * 1024;
+ 
++/**
++ * POST /storage/uploads
++ *
++ * Same-origin, authenticated upload endpoint. The request body is the file
++ * bytes themselves (not multipart JSON), so no browser CORS configuration is
++ * needed for the backing object-storage bucket.
++ */
++router.post(
++  '/storage/uploads',
++  async (req: Request, res: Response): Promise<void> => {
++    if (!req.isAuthenticated()) {
++      res.status(401).json({ error: 'Sign in to upload profile media.' });
++      req.resume();
++      return;
++    }
++
++    const purpose = req.header('x-profile-media-purpose');
++    const requestedContentType = String(req.headers['content-type'] ?? '')
++      .split(';', 1)[0]
++      .trim()
++      .toLowerCase();
++    const contentType = requestedContentType === 'audio/mp3'
++      ? 'audio/mpeg'
++      : requestedContentType === 'audio/m4a'
++        ? 'audio/mp4'
++        : requestedContentType === 'image/jpg'
++          ? 'image/jpeg'
++          : requestedContentType;
++    const isAudio = purpose === 'deathSound';
++    const isImagePurpose = purpose === 'banner' || purpose === 'background';
++    const allowedType = isAudio
++      ? AUDIO_TYPES.has(contentType)
++      : IMAGE_TYPES.has(contentType);
++
++    if ((!isAudio && !isImagePurpose) || !allowedType) {
++      res.status(400).json({
++        error: isAudio
++          ? 'Choose a supported audio file for the death sound.'
++          : 'Choose a supported JPEG, PNG, GIF, or WebP image.',
++      });
++      req.resume();
++      return;
++    }
++
++    const sizeLimit = isAudio ? MAX_AUDIO_BYTES : MAX_IMAGE_BYTES;
++    const declaredLength = Number(req.headers['content-length'] ?? 0);
++    if (declaredLength > sizeLimit) {
++      res.status(413).json({
++        error: isAudio
++          ? 'Audio files must be 4 MB or smaller.'
++          : 'Images must be 10 MB or smaller.',
++      });
++      req.resume();
++      return;
++    }
++
++    try {
++      const chunks: Buffer[] = [];
++      let totalBytes = 0;
++      let tooLarge = false;
++      for await (const chunk of req) {
++        const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
++        totalBytes += buffer.length;
++        if (totalBytes > sizeLimit) {
++          tooLarge = true;
++          chunks.length = 0;
++        } else if (!tooLarge) {
++          chunks.push(buffer);
++        }
++      }
++
++      if (tooLarge) {
++        res.status(413).json({
++          error: isAudio
++            ? 'Audio files must be 4 MB or smaller.'
++            : 'Images must be 10 MB or smaller.',
++        });
++        return;
++      }
++      if (totalBytes === 0) {
++        res.status(400).json({ error: 'The selected file is empty.' });
++        return;
++      }
++
++      const objectPath = await objectStorageService.saveProfileMediaUpload(
++        req.user.id,
++        contentType,
++        Buffer.concat(chunks, totalBytes),
++      );
++      res.status(201).json({ objectPath });
++    } catch (error) {
++      req.log.error({ err: error }, 'Error uploading profile media');
++      res.status(500).json({ error: 'The file could not be uploaded to profile storage.' });
++    }
++  },
++);
++
+ /**
+  * POST /storage/uploads/request-url
+  *
+@@ -61,7 +158,7 @@ router.post(
+     try {
+       const { name, size, contentType } = parsed.data;
+       const isImage = IMAGE_TYPES.has(contentType);
+-      const isAudio = AUDIO_TYPES.has(contentType);
++      const isAudio = AUDIO_TYPES.has(contentType) || contentType === 'audio/mp3' || contentType === 'audio/m4a';
+       const sizeLimit = isAudio ? MAX_AUDIO_BYTES : MAX_IMAGE_BYTES;
+       if ((!isImage && !isAudio) || size > sizeLimit) {
+         res.status(400).json({
+@@ -124,7 +221,7 @@ router.post(
+       let duration: number | null = null;
+ 
+       if (purpose === 'deathSound') {
+-        if (!AUDIO_TYPES.has(contentType) || size > MAX_AUDIO_BYTES) {
++        if (!(AUDIO_TYPES.has(contentType) || contentType === 'audio/mp3' || contentType === 'audio/m4a') || size > MAX_AUDIO_BYTES) {
+           res.status(400).json({ error: 'Choose an audio file within the size limit.' });
+           return;
+         }
+diff --git a/artifacts/crossroads-2006/src/components/PortalPages.css b/artifacts/crossroads-2006/src/components/PortalPages.css
+index 59f667a..63deaa6 100644
+--- a/artifacts/crossroads-2006/src/components/PortalPages.css
++++ b/artifacts/crossroads-2006/src/components/PortalPages.css
+@@ -248,3 +248,5 @@
+  .color-grid { grid-template-columns: 1fr; }
+ }
+ @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; scroll-behavior:auto!important; } }
++.upload-button.disabled { cursor: not-allowed; opacity: .6; }
++.upload-button.disabled input:disabled { cursor: not-allowed; }
+diff --git a/artifacts/crossroads-2006/src/components/PortalPages.tsx b/artifacts/crossroads-2006/src/components/PortalPages.tsx
+index d53e763..09f23a1 100644
+--- a/artifacts/crossroads-2006/src/components/PortalPages.tsx
++++ b/artifacts/crossroads-2006/src/components/PortalPages.tsx
+@@ -5,7 +5,7 @@ import {
+   getGetPlayerProfileQueryKey, getGetPublicPlayerProfileQueryKey, getListFriendRequestsQueryKey,
+   getSearchPlayersQueryKey, useCompleteProfileMediaUpload, useGetPublicPlayerProfile,
+   useListFriendRequests, useRespondToFriendRequest, useSearchPlayers, useSendFriendRequest,
+-  useRequestUploadUrl, useCreatePrivateServer, useInvitePlayerToPrivateServer,
++  useCreatePrivateServer, useInvitePlayerToPrivateServer,
+ } from '@workspace/api-client-react';
+ import type { PlayerAppearance as ApiAppearance, PlayerProfile as ApiProfile, SavePlayerProfileRequest as ApiSaveProfile } from '@workspace/api-client-react';
+ import './PortalPages.css';
+@@ -77,9 +77,16 @@ function uploadMimeType(file: File, audio: boolean): string {
+         png: 'image/png',
+         webp: 'image/webp',
+       };
+-  return !reportedType || reportedType === 'application/octet-stream'
++  const normalizedType = reportedType === 'audio/mp3'
++    ? 'audio/mpeg'
++    : reportedType === 'audio/m4a'
++      ? 'audio/mp4'
++      : reportedType === 'image/jpg'
++        ? 'image/jpeg'
++        : reportedType;
++  return !normalizedType || normalizedType === 'application/octet-stream'
+     ? extension ? byExtension[extension] ?? '' : ''
+-    : reportedType;
++    : normalizedType;
+ }
+ function Avatar({ appearance, size = 'normal' }: { appearance?: PlayerAppearance; size?: string }) {
+   if (!appearance) return <div className={`player-avatar ${size}`} aria-label="Player avatar placeholder">?</div>;
+@@ -269,7 +276,6 @@ function Customization({ user, profile, profileLoading, profileSaving, profileEr
+     </form></main>;
+ }
+ function Settings({ user, profile, profileLoading, profileSaving, profileError, onSaveProfile }: Pick<PortalPagesProps,'user'|'profile'|'profileLoading'|'profileSaving'|'profileError'|'onSaveProfile'>) {
+-  const requestUrl = useRequestUploadUrl();
+   const complete = useCompleteProfileMediaUpload();
+   const [draft,setDraft]=useState<PlayerProfile|null>(profile);
+   const [message,setMessage]=useState('');
+@@ -281,6 +287,7 @@ function Settings({ user, profile, profileLoading, profileSaving, profileError,
+     file: File,
+     field: 'bannerPath' | 'backgroundPath' | 'deathSoundPath',
+   ) => {
++    if (busy) return;
+     setError('');
+     setMessage('');
+     const isAudio = field === 'deathSoundPath';
+@@ -303,25 +310,29 @@ function Settings({ user, profile, profileLoading, profileSaving, profileError,
+       }
+ 
+       setBusy(field);
+-      const url = await requestUrl.mutateAsync({
+-        data: { name: file.name, size: file.size, contentType },
+-      });
+-      const put = await fetch(url.uploadURL, {
+-        method: 'PUT',
+-        headers: { 'Content-Type': contentType },
+-        body: file,
+-      });
+-      if (!put.ok) {
+-        throw new Error(`${isAudio ? 'Audio' : 'Image'} upload failed (${put.status}).`);
+-      }
+-
+       const purpose = isAudio
+         ? 'deathSound'
+         : field === 'bannerPath'
+           ? 'banner'
+           : 'background';
++      const response = await fetch('/api/storage/uploads', {
++        method: 'POST',
++        credentials: 'same-origin',
++        headers: {
++          'Content-Type': contentType,
++          'X-Profile-Media-Purpose': purpose,
++        },
++        body: file,
++      });
++      const uploadResult = await response.json().catch(() => null) as
++        | { objectPath?: string; error?: string }
++        | null;
++      if (!response.ok || !uploadResult?.objectPath) {
++        throw new Error(uploadResult?.error || `${isAudio ? 'Audio' : 'Image'} upload failed (${response.status}).`);
++      }
++
+       const finished = await complete.mutateAsync({
+-        data: { objectPath: url.objectPath, purpose } as Parameters<
++        data: { objectPath: uploadResult.objectPath, purpose } as Parameters<
+           typeof complete.mutateAsync
+         >[0]['data'],
+       });
+@@ -355,15 +366,15 @@ function Settings({ user, profile, profileLoading, profileSaving, profileError,
+   return <main className="portal-content settings-page"><div className="page-title"><div><span className="eyebrow">ACCOUNT</span><h1>Settings</h1><p>Personalize your profile and portal.</p></div></div>
+     <div className="settings-layout"><nav className="settings-menu" aria-label="Settings sections"><a href="#profile-settings">Profile</a><a href="#appearance-settings">Appearance</a><a href="#media-settings">Profile media</a></nav>
+     <form className="settings-form" onSubmit={e=>{e.preventDefault(); void saveFields({pronouns:draft.pronouns,bio:draft.bio,theme:draft.theme,maxFramerate:draft.maxFramerate});}}>
+-      <section id="profile-settings" className="setting-section"><h2>Profile</h2><label htmlFor="pronouns">Pronouns</label><input id="pronouns" maxLength={40} value={draft.pronouns} onChange={e=>setDraft({...draft,pronouns:e.target.value})}/><label htmlFor="bio">Bio</label><textarea id="bio" maxLength={500} rows={4} value={draft.bio} onChange={e=>setDraft({...draft,bio:e.target.value})}/><p className="hint">{draft.bio.length}/500 characters</p></section>
+-      <section id="appearance-settings" className="setting-section"><h2>Appearance</h2><p>Choose how the portal looks on this account.</p><div className="theme-choice"><button type="button" aria-pressed={draft.theme==='light'} className={draft.theme==='light'?'chosen':''} onClick={()=>void saveFields({theme:'light'})}>Light</button><button type="button" aria-pressed={draft.theme==='dark'} className={draft.theme==='dark'?'chosen':''} onClick={()=>void saveFields({theme:'dark'})}>Dark</button></div><label htmlFor="max-framerate">Maximum framerate</label><p className="hint">Higher limits may use more system resources.</p><select id="max-framerate" value={draft.maxFramerate ?? 60} onChange={e=>setDraft({...draft,maxFramerate:Number(e.target.value) as PlayerProfile['maxFramerate']})}><option value={0}>Unlimited</option><option value={30}>30 FPS</option><option value={60}>60 FPS</option><option value={120}>120 FPS</option><option value={240}>240 FPS</option></select></section>
+-      <section id="media-settings" className="setting-section"><h2>Profile media</h2><p className="hint">Images can be JPEG, PNG, GIF, or WebP; maximum 10 MB. Audio must be shorter than 4 seconds and no larger than 4 MB.</p><MediaField label="Profile banner" path={draft.bannerPath} accept="image/jpeg,image/png,image/gif,image/webp" onPick={f=>void upload(f,'bannerPath')} busy={busy==='bannerPath'}/><MediaField label="Background image or GIF" path={draft.backgroundPath} accept="image/jpeg,image/png,image/gif,image/webp" onPick={f=>void upload(f,'backgroundPath')} busy={busy==='backgroundPath'}/><MediaField label="Death sound" path={draft.deathSoundPath} accept={AUDIO_MIME_TYPES} onPick={f=>void upload(f,'deathSoundPath')} busy={busy==='deathSoundPath'} audio/></section>
++      <section id="profile-settings" className="setting-section"><h2>Profile</h2><label htmlFor="pronouns">Pronouns</label><input id="pronouns" disabled={!!busy} maxLength={40} value={draft.pronouns} onChange={e=>setDraft({...draft,pronouns:e.target.value})}/><label htmlFor="bio">Bio</label><textarea id="bio" disabled={!!busy} maxLength={500} rows={4} value={draft.bio} onChange={e=>setDraft({...draft,bio:e.target.value})}/><p className="hint">{draft.bio.length}/500 characters</p></section>
++      <section id="appearance-settings" className="setting-section"><h2>Appearance</h2><p>Choose how the portal looks on this account.</p><div className="theme-choice"><button type="button" disabled={!!busy} aria-pressed={draft.theme==='light'} className={draft.theme==='light'?'chosen':''} onClick={()=>void saveFields({theme:'light'})}>Light</button><button type="button" disabled={!!busy} aria-pressed={draft.theme==='dark'} className={draft.theme==='dark'?'chosen':''} onClick={()=>void saveFields({theme:'dark'})}>Dark</button></div><label htmlFor="max-framerate">Maximum framerate</label><p className="hint">Higher limits may use more system resources.</p><select id="max-framerate" disabled={!!busy} value={draft.maxFramerate ?? 60} onChange={e=>setDraft({...draft,maxFramerate:Number(e.target.value) as PlayerProfile['maxFramerate']})}><option value={0}>Unlimited</option><option value={30}>30 FPS</option><option value={60}>60 FPS</option><option value={120}>120 FPS</option><option value={240}>240 FPS</option></select></section>
++      <section id="media-settings" className="setting-section"><h2>Profile media</h2><p className="hint">Images can be JPEG, PNG, GIF, or WebP; maximum 10 MB. Audio must be shorter than 4 seconds and no larger than 4 MB.</p><MediaField label="Profile banner" path={draft.bannerPath} accept="image/jpeg,image/png,image/gif,image/webp" onPick={f=>void upload(f,'bannerPath')} busy={busy==='bannerPath'} disabled={!!busy && busy!=='bannerPath'}/><MediaField label="Background image or GIF" path={draft.backgroundPath} accept="image/jpeg,image/png,image/gif,image/webp" onPick={f=>void upload(f,'backgroundPath')} busy={busy==='backgroundPath'} disabled={!!busy && busy!=='backgroundPath'}/><MediaField label="Death sound" path={draft.deathSoundPath} accept={AUDIO_MIME_TYPES} onPick={f=>void upload(f,'deathSoundPath')} busy={busy==='deathSoundPath'} disabled={!!busy && busy!=='deathSoundPath'} audio/></section>
+       {error&&<p className="inline-error" role="alert">{error}</p>}{message&&<p className="success-copy" role="status">{message}</p>}
+       <div className="save-footer"><span>{profileSaving?'Saving profile…':''}</span><button className="classic-button" disabled={profileSaving||!!busy} type="submit">Save settings</button></div>
+     </form></div></main>;
+ }
+-function MediaField({label,path,accept,onPick,busy,audio=false}:{label:string;path:string|null;accept:string;onPick:(file:File)=>void;busy:boolean;audio?:boolean}) {
+-  return <div className="media-field"><div><strong>{label}</strong>{path&&<span className="hint">Saved</span>}</div>{path&& (audio?<audio controls src={storageUrl(path)}/> : <img className="media-preview" src={storageUrl(path)} alt={`Saved ${label.toLowerCase()}`}/>)}<label className="upload-button">{busy?'Uploading…':'Choose file'}<input type="file" accept={accept} disabled={busy} onChange={e=>{const f=e.currentTarget.files?.[0];if(f)onPick(f);e.currentTarget.value='';}}/></label></div>;
++function MediaField({label,path,accept,onPick,busy,disabled=false,audio=false}:{label:string;path:string|null;accept:string;onPick:(file:File)=>void;busy:boolean;disabled?:boolean;audio?:boolean}) {
++  return <div className="media-field"><div><strong>{label}</strong>{path&&<span className="hint">Saved</span>}</div>{path&& (audio?<audio controls src={storageUrl(path)}/> : <img className="media-preview" src={storageUrl(path)} alt={`Saved ${label.toLowerCase()}`}/>)}<label className={`upload-button${disabled?' disabled':''}`}>{busy?'Uploading…':'Choose file'}<input type="file" accept={accept} disabled={busy||disabled} onChange={e=>{const f=e.currentTarget.files?.[0];if(f)onPick(f);e.currentTarget.value='';}}/></label></div>;
+ }
+ export function PortalPages(props: PortalPagesProps) {
+   const name = props.user?.username || props.user?.firstName || 'Guest';

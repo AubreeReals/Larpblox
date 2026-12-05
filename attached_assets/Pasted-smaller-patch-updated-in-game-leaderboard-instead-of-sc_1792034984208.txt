@@ -1,0 +1,24 @@
+smaller patch: updated in-game leaderboard: instead of score and status, it can be KOs(kills), and Deaths.
+
+BIGGER patch stuff: 2. Instead of the main page being inspired off crossroads, it's inspired by ROBLOX for a reason. so change it to be more roblox inspired. (and make it more accurate to attached screenshot.)
+
+Add a settings tab in the main menu page for logged in accounts, where they can choose pronouns for their account, and if dark/light mode is enabled.
+
+Game pages: To keep it simple, instead of immediately entering the game, upon clicking on a game in the games page, it'll take you to that games page, where you can click play(there's thumbnails for the game by the way). Or you can scroll down a bit more to find 3 buttons, each opening up a mini-tab(a tab thats on the page) for what it's about/how it works(description), store(which this game has nothing yet), and Servers(if the player wants to make a private server, or join a random server.)
+
+67: also , 2nd attached image is the game ICON for crossroads(like the smaller cube icon that shows up as the main thumbnail in the games tab), while the 3rd attached image is just a thumbnail that appears for crossroads.
+CUSTOMIZATION STUFF:
+
+ACCOUNT PROFILES: besides all the current customization features, in the account profile section(4th attached image as a reference!), a player can set a custom background for users that visit their profile, and a custom banner(gifs, and images allowed.)
+
+in the account profiles, it shows whatever their avatar looks like.
+
+players can set a bio for their profile.
+
+Players can friend other players if they really want, but it'll have like a friend-request system in game.
+
+iN THE MAIN PAGE, by clicking your profile, it'll lead you to your own account page. There will also be a search bar in the top blue bar that'll allow the player to search up other users, or games(even though the only one availabe right now is just CROSSROADS.)
+
+For the female body type, it's basically the exact same as the normal body type ASIDE from the torso. The torso for females tapered waist and curved hip area. (basically, normal bodys are squares, and female bodies have like a dent on the left and right sides.) also idk why the body type for males says classic in the customization.
+
+players can also set a custom death sound for their character if they want in their settings, but it only accepts AUDIO FILES that are less than 4 seconds long.

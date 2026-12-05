@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Larpblox"
+description = "Larpblox is a browser-playable, multiplayer platform featuring a classic-inspired Crossroads experience, persistent avatar Catalog, server-authoritative combat, and private-server administration."
+version = "1.0.0"
+id = "artifacts/crossroads-2006"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 19867
+
+[services.development]
+run = "pnpm --filter @workspace/crossroads-2006 run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/crossroads-2006", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/crossroads-2006/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19867"
+BASE_PATH = "/"
