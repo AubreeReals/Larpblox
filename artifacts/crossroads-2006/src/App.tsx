@@ -13,6 +13,7 @@ import { GAME_ENTRIES } from '@/games/registry';
 import { GAME_DISPLAY_NAMES as GAME_NAMES } from '@/game/toolMeta';
 
 export default function App() {
+  const isStaticPreview = import.meta.env.BASE_URL !== '/';
   const { user, isLoading, login, logout } = useAuth();
   const [page, setPage] = useState<PortalPage>('home');
   const [gameTab, setGameTab] = useState<GameTab>('description');
@@ -102,6 +103,10 @@ export default function App() {
     setPage('profile');
   };
   const startGame = (serverCode?: string, nextGameId: PortalGameId = 'crossroads') => {
+    if (isStaticPreview) {
+      window.alert('Online gameplay needs the Larpblox server, which is not part of this static preview.');
+      return;
+    }
     try {
       const storageKey = `larpblox:recently-played:v2:${user?.id ?? 'guest'}`;
       const saved = JSON.parse(window.localStorage.getItem(storageKey) ?? '[]') as Array<{ gameId: string; playedAt: number }>;
@@ -147,9 +152,9 @@ export default function App() {
       />
     </Suspense>{bestFriendPrompt}</>;
   }
-  if (isLoading) return <div className="portal-startup" role="status">Loading your account…</div>;
+  if (isLoading && !isStaticPreview) return <div className="portal-startup" role="status">Loading your account…</div>;
 
-  return <><PortalPages
+  return <>{isStaticPreview && <div className="static-preview-notice">Static preview — sign-in and online features are unavailable here.</div>}<PortalPages
     page={page}
     user={user}
     profile={profile ?? null}
@@ -159,7 +164,13 @@ export default function App() {
     onNavigate={(next) => { setPage(next); if (next !== 'profile') setSelectedUsername(''); }}
     onStartGame={startGame}
     onContinueAsGuest={() => startGame()}
-    onSignIn={login}
+    onSignIn={() => {
+      if (isStaticPreview) {
+        window.alert('Account sign-in needs the Larpblox server, which is not part of this static preview.');
+        return;
+      }
+      login();
+    }}
     onSignOut={logout}
     onSaveProfile={saveProfile}
     selectedUsername={selectedUsername}

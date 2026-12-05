@@ -27,6 +27,7 @@ import { applySfothAvatarFx, createSfothCombat, isRevealedByIllumina, type Sfoth
 import { buildSfothToolModel } from '@/games/sfoth/models';
 import { SFOTH_EXTRA_TOOL_IDS, SFOTH_TOOL_DEFS, isSfothMeleeTool } from '@/games/sfoth/tools';
 import { useSocial } from '@/lib/social';
+import { publicAssetUrl } from '@/lib/publicAssetUrl';
 import { useCrossroadsMultiplayer } from '@/hooks/useCrossroadsMultiplayer';
 import { brickColorToHex } from './brickColors';
 import type { CatalogAppearance, MultiplayerPlayer } from './multiplayer';
@@ -1368,20 +1369,21 @@ const CLASSIC_ARM_PANELS: Record<'Left Arm' | 'Right Arm', ClassicBoxPanels> = {
 };
 const classicClothingBaseTextures = new Map<string, THREE.Texture>();
 function getClassicClothingBaseTexture(url: string): THREE.Texture {
-  const existing = classicClothingBaseTextures.get(url);
+  const assetUrl = publicAssetUrl(url);
+  const existing = classicClothingBaseTextures.get(assetUrl);
   if (existing) return existing;
   const texture = new THREE.TextureLoader().load(
-    url,
+    assetUrl,
     (loaded) => { loaded.colorSpace = THREE.SRGBColorSpace; loaded.anisotropy = 8; loaded.needsUpdate = true; },
     undefined,
-    (error) => console.error(`[Larpblox] Could not load classic clothing texture ${url}`, error),
+    (error) => console.error(`[Larpblox] Could not load classic clothing texture ${assetUrl}`, error),
   );
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.userData.larpbloxSharedAssetTexture = true;
   texture.wrapS = THREE.ClampToEdgeWrapping;
   texture.wrapT = THREE.ClampToEdgeWrapping;
   texture.anisotropy = 8;
-  classicClothingBaseTextures.set(url, texture);
+  classicClothingBaseTextures.set(assetUrl, texture);
   return texture;
 }
 const CLASSIC_ASSET_URL_BY_ITEM: Record<string, string> = {

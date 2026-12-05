@@ -1,0 +1,44 @@
+name: Build static Larpblox site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: static-site-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.16.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: PORT=19867 BASE_PATH=/Larpblox/docs/site/ pnpm --filter @workspace/crossroads-2006 run build
+      - name: Publish build files to the Pages source branch
+        run: |
+          if [ -d docs/site ]; then
+            git rm -r --quiet docs/site
+          fi
+          mkdir -p docs/site
+          cp -R artifacts/crossroads-2006/dist/public/. docs/site/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/site
+          if git diff --cached --quiet; then
+            echo "Static site is already up to date."
+            exit 0
+          fi
+          git commit -m "Publish static Larpblox site" -m "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
+          git push origin HEAD:main

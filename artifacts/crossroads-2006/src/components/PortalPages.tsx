@@ -19,6 +19,7 @@ import { CatalogAvatarPreview } from './CatalogAvatarPreview';
 import RelationshipIcon from './RelationshipIcon';
 import ProfileIconArt from './ProfileIconArt';
 import { useSocial } from '@/lib/social';
+import { publicAssetUrl } from '@/lib/publicAssetUrl';
 
 export type PlayerAppearance = ApiAppearance;
 export type PlayerProfile = ApiProfile;
@@ -282,20 +283,20 @@ function Header({ page, user, currency = 0, onNavigate, onSignIn, onSignOut, onO
 }
 function GameTile({ onOpen }: { onOpen: () => void }) {
   return <button className="game-tile" onClick={onOpen} aria-label="View Crossroads game details">
-    <img src="/game/crossroads-thumbnail.png" alt="Crossroads, the classic block-built arena"/>
+    <img src={publicAssetUrl('/game/crossroads-thumbnail.png')} alt="Crossroads, the classic block-built arena"/>
     <div className="game-tile-copy"><strong>Crossroads</strong><span>A timeless meeting place for builders and adventurers.</span><b>View game <i>›</i></b></div>
   </button>;
 }
 function RocketArenaTile({ onOpen }: { onOpen: () => void }) {
   return <button className="game-tile rocket-arena-game-tile" onClick={onOpen} aria-label="View Rocket Arena game details">
-    <img src="/game/Rocket-Arena-Thumbnail.png" alt="Rocket Arena, a block-built rocket battle arena" />
+    <img src={publicAssetUrl('/game/Rocket-Arena-Thumbnail.png')} alt="Rocket Arena, a block-built rocket battle arena" />
     <div className="game-tile-copy"><strong>Rocket Arena</strong><span>A rocket-fueled arena with jet boots, a five-rocket Multi-Launcher, smarter bots, and destructible cover that breaks into debris and regenerates.</span><b>View game <i>›</i></b></div>
   </button>;
 }
 
 function SfothTile({ onOpen }: { onOpen: () => void }) {
   return <button className="game-tile sfoth-game-tile" onClick={onOpen} aria-label="View Sword Fight on the Heights IV game details">
-    <img src="/game/sfoth-thumbnail.png" alt="Sword Fight on the Heights IV, a fiery tower of sword-fighting platforms" />
+    <img src={publicAssetUrl('/game/sfoth-thumbnail.png')} alt="Sword Fight on the Heights IV, a fiery tower of sword-fighting platforms" />
     <div className="game-tile-copy"><strong>Sword Fight on the Heights IV</strong><span>Get to the point. Climb a sky-high tower of launch pads, gates and vanishing floors, and find a legendary sword to win the fight.</span><b>View game <i>›</i></b></div>
   </button>;
 }
@@ -513,9 +514,9 @@ function RecentlyPlayedGames({ user, onNavigate }: { user: AuthUser | null; onNa
     return () => { active = false; window.clearInterval(interval); window.removeEventListener('larpblox:recent-played', onCustom); window.removeEventListener('storage', onStorage); };
   }, [storageKey]);
   const games: Record<PortalGameId, { name: string; label: string; image: string; route: PortalPage; description: string }> = {
-    crossroads: { name: 'Crossroads', label: 'CLASSIC PLACE', image: '/game/crossroads-thumbnail.png', route: 'game-detail', description: 'The classic brickbattle arena.' },
-    'rocket-arena': { name: 'Rocket Arena', label: 'ROCKET BATTLE', image: '/game/Rocket-Arena-Thumbnail.png', route: 'rocket-arena-detail', description: 'Rocket launchers, fuel-powered boots, and destructible cover.' },
-    sfoth: { name: 'Sword Fight on the Heights IV', label: 'SWORD FIGHT', image: '/game/sfoth-thumbnail.png', route: 'sfoth-detail', description: 'Fight to the top of the tower and get to the point.' },
+    crossroads: { name: 'Crossroads', label: 'CLASSIC PLACE', image: publicAssetUrl('/game/crossroads-thumbnail.png'), route: 'game-detail', description: 'The classic brickbattle arena.' },
+    'rocket-arena': { name: 'Rocket Arena', label: 'ROCKET BATTLE', image: publicAssetUrl('/game/Rocket-Arena-Thumbnail.png'), route: 'rocket-arena-detail', description: 'Rocket launchers, fuel-powered boots, and destructible cover.' },
+    sfoth: { name: 'Sword Fight on the Heights IV', label: 'SWORD FIGHT', image: publicAssetUrl('/game/sfoth-thumbnail.png'), route: 'sfoth-detail', description: 'Fight to the top of the tower and get to the point.' },
   };
   return <section className="recently-played-strip" aria-labelledby="recently-played-heading">
     <div className="recently-played-heading"><div><span className="eyebrow">JUMP BACK IN</span><h2 id="recently-played-heading">Recently Played Games</h2></div><button type="button" onClick={() => onNavigate('games')}>All games ›</button></div>
@@ -770,7 +771,7 @@ function Games({ onNavigate }: {onNavigate:(p:PortalPage)=>void}) {
       .catch(() => undefined);
     return () => { active = false; };
   }, []);
-  return <main className="portal-content"><div className="page-title"><div><span className="eyebrow">PLAY</span><h1>Games</h1><p>Find a place to play.</p></div><span className="game-count">03 GAMES</span></div><div className="game-tile-grid"><GameTile onOpen={() => onNavigate('game-detail')}/><RocketArenaTile onOpen={() => onNavigate('rocket-arena-detail')}/><SfothTile onOpen={() => onNavigate('sfoth-detail')}/></div><section className="classic-panel favorite-games-section games-favorites-section" aria-labelledby="games-favorites-title"><div className="favorite-games-heading"><div><span className="eyebrow">COMMUNITY PICKS</span><h2 id="games-favorites-title">Favorite Games</h2></div><span className="game-count">{favoriteCount} FAVORITES</span></div>{favoriteCount > 0 ? <div className="favorite-game-strip"><button type="button" className="favorite-game-tile" onClick={() => onNavigate('game-detail')}><img src="/game/crossroads-icon.png" alt=""/><span><strong>Crossroads</strong><small>Adventure · Brickbattle</small></span></button><button type="button" className="favorite-game-tile" onClick={() => onNavigate('rocket-arena-detail')}><img src="/game/Rocket-Arena-Icon.png" alt=""/><span><strong>Rocket Arena</strong><small>Action · Brickbattle</small></span></button></div> : <p className="muted-copy">No games have been favorited yet.</p>}</section></main>;
+  return <main className="portal-content"><div className="page-title"><div><span className="eyebrow">PLAY</span><h1>Games</h1><p>Find a place to play.</p></div><span className="game-count">03 GAMES</span></div><div className="game-tile-grid"><GameTile onOpen={() => onNavigate('game-detail')}/><RocketArenaTile onOpen={() => onNavigate('rocket-arena-detail')}/><SfothTile onOpen={() => onNavigate('sfoth-detail')}/></div><section className="classic-panel favorite-games-section games-favorites-section" aria-labelledby="games-favorites-title"><div className="favorite-games-heading"><div><span className="eyebrow">COMMUNITY PICKS</span><h2 id="games-favorites-title">Favorite Games</h2></div><span className="game-count">{favoriteCount} FAVORITES</span></div>{favoriteCount > 0 ? <div className="favorite-game-strip"><button type="button" className="favorite-game-tile" onClick={() => onNavigate('game-detail')}><img src={publicAssetUrl('/game/crossroads-icon.png')} alt=""/><span><strong>Crossroads</strong><small>Adventure · Brickbattle</small></span></button><button type="button" className="favorite-game-tile" onClick={() => onNavigate('rocket-arena-detail')}><img src={publicAssetUrl('/game/Rocket-Arena-Icon.png')} alt=""/><span><strong>Rocket Arena</strong><small>Action · Brickbattle</small></span></button></div> : <p className="muted-copy">No games have been favorited yet.</p>}</section></main>;
 }
 type OpenBadgeHandler = (badge: BadgeInfo, earned: boolean, gameId: PortalGameId, siblings: BadgeInfo[], earnedIds: string[]) => void;
 function GameDetail({ user, profile, onStartGame, gameTab, onGameTab, gameId = 'crossroads', onOpenBadge }: Pick<PortalPagesProps,'user'|'profile'|'onStartGame'|'gameTab'|'onGameTab'> & { gameId?: PortalGameId; onOpenBadge?: OpenBadgeHandler }) {
@@ -883,8 +884,8 @@ function GameDetail({ user, profile, onStartGame, gameTab, onGameTab, gameId = '
     finally { setBusyCode(''); }
   };
 
-  const pageThumbnail = isSfoth ? '/game/sfoth-thumbnail.png' : isRocketArena ? '/game/Rocket-Arena-Thumbnail.png' : '/game/crossroads-thumbnail.png';
-  const pageIcon = isSfoth ? '/game/sfoth-icon.png' : isRocketArena ? '/game/Rocket-Arena-Icon.png' : '/game/crossroads-icon.png';
+  const pageThumbnail = publicAssetUrl(isSfoth ? '/game/sfoth-thumbnail.png' : isRocketArena ? '/game/Rocket-Arena-Thumbnail.png' : '/game/crossroads-thumbnail.png');
+  const pageIcon = publicAssetUrl(isSfoth ? '/game/sfoth-icon.png' : isRocketArena ? '/game/Rocket-Arena-Icon.png' : '/game/crossroads-icon.png');
   const description = isSfoth
     ? 'Get to the point. Fight your way up a sky-high tower, ride launch pads, teleport gates and the Vortex, and hunt down the seven legendary swords scattered around the map. Sword Fight on the Heights IV has its own weapons, bots, servers and badges.'
     : isRocketArena
@@ -1146,7 +1147,7 @@ function ProfilePage({ user, profile, profileLoading, profileError, selectedUser
       {own && requests.isError && <p className="inline-error" role="alert">Friend requests could not be loaded.</p>}
       {own && incoming.length > 0 && <section className="classic-panel incoming-requests"><h2>Friend Requests</h2>{incoming.map(r=><div className="incoming-row" key={r.id}><button onClick={()=>onOpenProfile(r.username)}>{r.displayName} <small>@{r.username}</small></button><button className="classic-button" disabled={respond.isPending} onClick={async()=>{setActionError('');try{await respond.mutateAsync({id:r.id,data:{status:'accepted'}});await invalidate();}catch(e){setActionError(e instanceof Error?e.message:'Could not accept request.')}}}>Accept</button><button className="plain-button" disabled={respond.isPending} onClick={async()=>{setActionError('');try{await respond.mutateAsync({id:r.id,data:{status:'declined'}});await invalidate();}catch(e){setActionError(e instanceof Error?e.message:'Could not decline request.')}}}>Decline</button></div>)}</section>}
       <section className="classic-panel profile-bio"><h2>About</h2><p>{viewed?.bio || 'This player has not written a bio yet.'}</p></section>
-      {showFavoriteGames && profileFavoriteGames.length>0 && <section className="classic-panel favorite-games-section"><h2>{displayName || username}'s Favorite Games</h2><div className="favorite-game-strip">{profileFavoriteGames.includes('crossroads') && <button type="button" className="favorite-game-tile" onClick={()=>onNavigate('game-detail')}><img src="/game/crossroads-icon.png" alt=""/><span><strong>Crossroads</strong><small>Adventure · Brickbattle</small></span></button>}{profileFavoriteGames.includes('rocket-arena') && <button type="button" className="favorite-game-tile" onClick={()=>onNavigate('rocket-arena-detail')}><img src="/game/Rocket-Arena-Icon.png" alt=""/><span><strong>Rocket Arena</strong><small>Action · Brickbattle</small></span></button>}</div></section>}
+      {showFavoriteGames && profileFavoriteGames.length>0 && <section className="classic-panel favorite-games-section"><h2>{displayName || username}'s Favorite Games</h2><div className="favorite-game-strip">{profileFavoriteGames.includes('crossroads') && <button type="button" className="favorite-game-tile" onClick={()=>onNavigate('game-detail')}><img src={publicAssetUrl('/game/crossroads-icon.png')} alt=""/><span><strong>Crossroads</strong><small>Adventure · Brickbattle</small></span></button>}{profileFavoriteGames.includes('rocket-arena') && <button type="button" className="favorite-game-tile" onClick={()=>onNavigate('rocket-arena-detail')}><img src={publicAssetUrl('/game/Rocket-Arena-Icon.png')} alt=""/><span><strong>Rocket Arena</strong><small>Action · Brickbattle</small></span></button>}</div></section>}
       <section className="classic-panel crossroads-profile-badges"><h2>Badges</h2><p className="muted-copy">Badges you've earned across Larpblox games.</p><CrossroadsBadgeGrid badgeCatalog={ALL_BADGES} earned={[...(viewed?.crossroadsBadges ?? []), ...rocketProfileBadgeIds, ...sfothProfileBadgeIds]} horizontal statistics={badgeMeta} onSelect={id=>setSelectedBadge(badgeMeta.find(b=>b.id===id) ?? ALL_BADGES.find(b=>b.id===id) ?? null)} removed={own?profilePrefs.removedBadgeIds:[]} /></section>
       {selectedBadge && <BadgeDetailDialog badge={selectedBadge} earned={[...(viewed?.crossroadsBadges ?? []), ...rocketProfileBadgeIds, ...sfothProfileBadgeIds].includes(selectedBadge.id)} favorite={profilePrefs.favoriteBadgeIds.includes(selectedBadge.id)} canManage={own && [...(viewed?.crossroadsBadges ?? []), ...rocketProfileBadgeIds].includes(selectedBadge.id)} onClose={()=>setSelectedBadge(null)} onFavorite={()=>void profileBadgeAction('favorite',selectedBadge.id)} onDelete={()=>void profileBadgeAction('delete',selectedBadge.id)}/> }
       </section>

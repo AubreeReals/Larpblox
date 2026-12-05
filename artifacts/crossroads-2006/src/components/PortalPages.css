@@ -5,6 +5,7 @@
   font: 12px Tahoma, Verdana, sans-serif;
 }
 .crossroads-portal * { box-sizing: border-box; }
+.static-preview-notice { padding: 8px 12px; border-bottom: 1px solid #d6bd75; color: #56471f; background: #fff3cc; text-align: center; font-size: 12px; }
 .crossroads-portal button, .crossroads-portal input, .crossroads-portal textarea { font: inherit; }
 .crossroads-portal button { cursor: pointer; }
 .crossroads-portal button:focus-visible,.crossroads-portal input:focus-visible,.crossroads-portal textarea:focus-visible,.crossroads-portal a:focus-visible { outline: 2px solid #e4a12d; outline-offset: 2px; }
