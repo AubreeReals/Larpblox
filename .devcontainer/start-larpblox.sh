@@ -5,7 +5,7 @@ if curl --fail --silent http://127.0.0.1:19867/api/healthz >/dev/null; then
   exit 0
 fi
 
-nohup env PORT=19867 pnpm --filter @workspace/api-server run start:built \
+nohup env PORT=19867 corepack pnpm --filter @workspace/api-server run start:built \
   >/tmp/larpblox-codespace.log 2>&1 </dev/null &
 
 for _ in $(seq 1 30); do
