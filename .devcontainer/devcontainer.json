@@ -1,0 +1,14 @@
+{
+  "name": "Larpblox multiplayer",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:1-24-bookworm",
+  "forwardPorts": [19867],
+  "portsAttributes": {
+    "19867": {
+      "label": "Larpblox multiplayer",
+      "onAutoForward": "openBrowser",
+      "visibility": "public"
+    }
+  },
+  "postCreateCommand": "npm install --global pnpm@12.16.1 && pnpm install --frozen-lockfile && PORT=19867 BASE_PATH=/ VITE_GUEST_ONLY=true pnpm --filter @workspace/crossroads-2006 run build && pnpm --filter @workspace/api-server run build",
+  "postStartCommand": "bash .devcontainer/start-larpblox.sh"
+}

@@ -459,6 +459,7 @@ async function getAppearance(user: AuthUser): Promise<{
 }
 
 async function authenticateSocket(request: IncomingMessage): Promise<AuthUser | null> {
+  if (!process.env.DATABASE_URL) return null;
   const sid = getCookieValue(request.headers.cookie, "sid");
   if (!sid) return null;
   const session = await getSession(sid);
@@ -3635,13 +3636,15 @@ export function attachMultiplayer(server: Server): void {
       connections.set(player.id, connection);
       if (isSfothRoom(roomCode)) sfothEntity(player.id, roomCode);
       if (!roomStartedAt.has(roomKey(roomCode))) roomStartedAt.set(roomKey(roomCode), Date.now());
-      try {
-        const activeGameId = isRocketArena ? "rocket-arena" : isSfoth ? "sfoth" : "crossroads";
-        await db.insert(gameStatsTable).values({ gameId: activeGameId, totalVisits: 1, createdAt: isRocketArena || isSfoth ? new Date() : new Date("2006-06-15T00:00:00.000Z"), lastUpdatedAt: new Date() }).onConflictDoUpdate({ target: gameStatsTable.gameId, set: { totalVisits: sql`${gameStatsTable.totalVisits} + 1`, lastUpdatedAt: new Date() } });
-        if (user?.id) {
-          await db.insert(gameVisitorsTable).values({ id: randomUUID(), userId: user.id, gameId: activeGameId }).onConflictDoNothing();
-        }
-      } catch (error) { logger.warn({ err: error, gameId: isRocketArena ? "rocket-arena" : isSfoth ? "sfoth" : "crossroads" }, "Could not persist game visit stats"); }
+      if (process.env.DATABASE_URL) {
+        try {
+          const activeGameId = isRocketArena ? "rocket-arena" : isSfoth ? "sfoth" : "crossroads";
+          await db.insert(gameStatsTable).values({ gameId: activeGameId, totalVisits: 1, createdAt: isRocketArena || isSfoth ? new Date() : new Date("2006-06-15T00:00:00.000Z"), lastUpdatedAt: new Date() }).onConflictDoUpdate({ target: gameStatsTable.gameId, set: { totalVisits: sql`${gameStatsTable.totalVisits} + 1`, lastUpdatedAt: new Date() } });
+          if (user?.id) {
+            await db.insert(gameVisitorsTable).values({ id: randomUUID(), userId: user.id, gameId: activeGameId }).onConflictDoNothing();
+          }
+        } catch (error) { logger.warn({ err: error, gameId: isRocketArena ? "rocket-arena" : isSfoth ? "sfoth" : "crossroads" }, "Could not persist game visit stats"); }
+      }
       adjustBots(roomCode);
       const messages = recentChat.get(roomKey(roomCode)) ?? [];
       const worldDamage = (recentWorldDamage.get(roomKey(roomCode)) ?? []).filter(

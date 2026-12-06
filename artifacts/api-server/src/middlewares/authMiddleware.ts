@@ -55,6 +55,11 @@ export async function authMiddleware(
     return this.user != null;
   } as Request["isAuthenticated"];
 
+  if (!process.env.DATABASE_URL) {
+    next();
+    return;
+  }
+
   const sid = getSessionId(req);
   if (!sid) {
     next();

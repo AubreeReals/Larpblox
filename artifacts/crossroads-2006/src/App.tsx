@@ -14,6 +14,7 @@ import { GAME_DISPLAY_NAMES as GAME_NAMES } from '@/game/toolMeta';
 
 export default function App() {
   const isStaticPreview = import.meta.env.BASE_URL !== '/';
+  const isGuestOnly = import.meta.env.VITE_GUEST_ONLY === 'true';
   const { user, isLoading, login, logout } = useAuth();
   const [page, setPage] = useState<PortalPage>('home');
   const [gameTab, setGameTab] = useState<GameTab>('description');
@@ -154,7 +155,11 @@ export default function App() {
   }
   if (isLoading && !isStaticPreview) return <div className="portal-startup" role="status">Loading your account…</div>;
 
-  return <>{isStaticPreview && <div className="static-preview-notice">Static preview — sign-in and online features are unavailable here.</div>}<PortalPages
+  return <>{isStaticPreview
+    ? <div className="static-preview-notice">Static preview — sign-in and online features are unavailable here.</div>
+    : isGuestOnly
+      ? <div className="static-preview-notice">Temporary multiplayer server — guest play is on; accounts and saved profiles are off.</div>
+      : null}<PortalPages
     page={page}
     user={user}
     profile={profile ?? null}
@@ -165,8 +170,10 @@ export default function App() {
     onStartGame={startGame}
     onContinueAsGuest={() => startGame()}
     onSignIn={() => {
-      if (isStaticPreview) {
-        window.alert('Account sign-in needs the Larpblox server, which is not part of this static preview.');
+      if (isStaticPreview || isGuestOnly) {
+        window.alert(isStaticPreview
+          ? 'Account sign-in needs the Larpblox server, which is not part of this static preview.'
+          : 'This temporary server supports guest play only; accounts are not enabled.');
         return;
       }
       login();

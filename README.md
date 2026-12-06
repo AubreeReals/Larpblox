@@ -2,16 +2,16 @@
 
 Visit the static site at **https://aubreereals.github.io/Larpblox/**.
 
-GitHub Pages serves a static preview. To enable the multiplayer server, this repository includes a Render Blueprint:
+GitHub Pages is a static preview. For temporary guest multiplayer without Neon, use the included GitHub Codespaces setup:
 
-1. Sign in to Render with GitHub and create a Blueprint from this repository.
-2. When Render asks for `DATABASE_URL`, paste the connection string for your existing Neon database. Keep it private; do not put it in GitHub or send it in chat.
-3. Deploy. Render will show you the live app address when the service is ready. Guests can play without signing in.
+1. In this repository, click **Code** → **Codespaces** → **Create codespace on main**.
+2. Wait for setup to finish. The Larpblox server starts automatically; open the forwarded **Larpblox multiplayer** port.
+3. If other people need to join, set port **19867** to **Public** in the Codespaces **Ports** tab and share its URL.
 
-The free server may sleep when idle, so its first visit afterward can take a little longer. Account sign-in is optional and needs separate identity-provider credentials; it is not required for guest play.
+This is guest-only: accounts, saved profiles, and private servers are unavailable, and game rooms reset whenever the Codespace stops. Codespaces stop after inactivity (30 minutes by default), have a 12-hour maximum lifetime, and personal GitHub Free accounts include 120 compute-hours per month (about 60 real hours on a 2-core machine). The multiplayer URL works only while the Codespace is running.
 
 ## For development
 
 - `PORT=19867 BASE_PATH=/ pnpm --filter @workspace/crossroads-2006 run dev` — run the website locally.
 - `pnpm --filter @workspace/crossroads-2006 run build` — build the frontend.
-- `pnpm --filter @workspace/api-server run dev` — run the API (requires a PostgreSQL `DATABASE_URL`).
+- `pnpm --filter @workspace/api-server run dev` — run the API; without `DATABASE_URL`, it starts in temporary guest-only mode.
