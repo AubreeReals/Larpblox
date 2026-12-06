@@ -2,7 +2,13 @@
 
 Visit the static site at **https://aubreereals.github.io/Larpblox/**.
 
-GitHub Pages serves this site from the `main` branch. A GitHub Actions build publishes the frontend files whenever changes are pushed to `main`. This is a static preview: account sign-in, multiplayer, and other features that need the Larpblox server are unavailable.
+GitHub Pages serves a static preview. To enable the multiplayer server, this repository includes a Render Blueprint:
+
+1. Sign in to Render with GitHub and create a Blueprint from this repository.
+2. When Render asks for `DATABASE_URL`, paste the connection string for your existing Neon database. Keep it private; do not put it in GitHub or send it in chat.
+3. Deploy. Render will show you the live app address when the service is ready. Guests can play without signing in.
+
+The free server may sleep when idle, so its first visit afterward can take a little longer. Account sign-in is optional and needs separate identity-provider credentials; it is not required for guest play.
 
 ## For development
 

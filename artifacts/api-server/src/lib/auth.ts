@@ -6,6 +6,9 @@ import type { Request, Response } from "express";
 import * as oidc from "openid-client";
 
 export const ISSUER_URL = process.env.ISSUER_URL ?? "https://replit.com/oidc";
+export const OIDC_CLIENT_ID =
+  process.env.OIDC_CLIENT_ID ?? process.env.REPL_ID ?? "";
+const oidcClientSecret = process.env.OIDC_CLIENT_SECRET;
 export const SESSION_COOKIE = "sid";
 export const SESSION_TTL = 7 * 24 * 60 * 60 * 1000;
 
@@ -20,12 +23,15 @@ let oidcConfig: oidc.Configuration | null = null;
 
 export async function getOidcConfig(): Promise<oidc.Configuration> {
   if (!oidcConfig) {
-    if (!process.env.REPL_ID) {
-      throw new Error("REPL_ID is required to configure account sign-in.");
+    if (!OIDC_CLIENT_ID) {
+      throw new Error(
+        "OIDC_CLIENT_ID (or REPL_ID on Replit) is required to configure account sign-in.",
+      );
     }
     oidcConfig = await oidc.discovery(
       new URL(ISSUER_URL),
-      process.env.REPL_ID,
+      OIDC_CLIENT_ID,
+      oidcClientSecret,
     );
   }
   return oidcConfig;

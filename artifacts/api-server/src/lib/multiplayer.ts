@@ -252,6 +252,7 @@ interface PublicPlayer {
   nameColor?: string;
   deathEffect?: string;
   deathSoundPath?: string | null;
+  transparency?: number;
 }
 
 interface ChatMessage {

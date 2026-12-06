@@ -9,6 +9,7 @@ import {
   createSession,
   getOidcConfig,
   getSessionId,
+  OIDC_CLIENT_ID,
   SESSION_COOKIE,
   SESSION_TTL,
   type SessionData,
@@ -23,7 +24,7 @@ function firstForwardedValue(value: string | string[] | undefined): string | und
 }
 
 /**
- * Replit sits behind a reverse proxy. Forwarded headers may contain multiple
+ * Hosts sit behind reverse proxies. Forwarded headers may contain multiple
  * comma-separated values; using the entire header can build an invalid OIDC
  * redirect_uri and make login loop back to /api/login.
  */
@@ -138,12 +139,18 @@ router.get("/login", async (req: Request, res: Response): Promise<void> => {
   const codeChallenge = await oidc.calculatePKCECodeChallenge(codeVerifier);
   const redirectTo = oidc.buildAuthorizationUrl(config, {
     redirect_uri: callbackUrl,
-    scope: "openid email profile offline_access",
+    scope: process.env.OIDC_SCOPE ?? "openid email profile offline_access",
     code_challenge: codeChallenge,
     code_challenge_method: "S256",
     state,
     nonce,
   });
+  if (process.env.OIDC_ACCESS_TYPE) {
+    redirectTo.searchParams.set("access_type", process.env.OIDC_ACCESS_TYPE);
+  }
+  if (process.env.OIDC_PROMPT) {
+    redirectTo.searchParams.set("prompt", process.env.OIDC_PROMPT);
+  }
   setLoginCookie(req, res, "code_verifier", codeVerifier);
   setLoginCookie(req, res, "nonce", nonce);
   setLoginCookie(req, res, "state", state);
@@ -235,8 +242,12 @@ router.get("/logout", async (req: Request, res: Response): Promise<void> => {
   const origin = getOrigin(req);
   const returnTo = safeReturnPath(req.query.returnTo);
   await clearSession(res, getSessionId(req));
+  if (!config.serverMetadata().end_session_endpoint) {
+    res.redirect(returnTo);
+    return;
+  }
   const endSessionUrl = oidc.buildEndSessionUrl(config, {
-    client_id: process.env.REPL_ID!,
+    client_id: OIDC_CLIENT_ID,
     post_logout_redirect_uri: new URL(returnTo, `${origin}/`).href,
   });
   res.redirect(endSessionUrl.href);

@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: larpblox
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: >-
+      pnpm install --frozen-lockfile &&
+      pnpm --filter @workspace/db run push &&
+      PORT=19867 BASE_PATH=/ pnpm --filter @workspace/crossroads-2006 run build &&
+      pnpm --filter @workspace/api-server run build
+    startCommand: pnpm --filter @workspace/api-server run start:built
+    healthCheckPath: /api/healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ISSUER_URL
+        value: https://accounts.google.com
+      - key: OIDC_SCOPE
+        value: openid email profile
+      - key: OIDC_ACCESS_TYPE
+        value: offline
+      - key: OIDC_PROMPT
+        value: consent
+      - key: DATABASE_URL
+        sync: false

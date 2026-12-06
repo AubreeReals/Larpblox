@@ -1,4 +1,5 @@
 import express, { type Express, type ErrorRequestHandler } from "express";
+import { resolve } from "node:path";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import pinoHttp from "pino-http";
@@ -8,7 +9,7 @@ import { authMiddleware } from "./middlewares/authMiddleware";
 
 const app: Express = express();
 
-// Replit terminates TLS at its proxy; respect forwarded protocol/host for auth callbacks.
+// The host terminates TLS at its proxy; respect forwarded protocol/host for auth callbacks.
 app.set("trust proxy", 1);
 
 app.use(
@@ -42,6 +43,16 @@ app.use("/api", router);
 // throwing "Unexpected end of JSON input" when a route/body is missing.
 app.use("/api", (_req, res) => {
   res.status(404).json({ error: "This API endpoint was not found. Restart the API workflow if this endpoint was just added." });
+});
+
+const webDistPath = process.env.WEB_DIST_DIR
+  ? resolve(process.env.WEB_DIST_DIR)
+  : resolve(process.cwd(), "../crossroads-2006/dist/public");
+app.use(express.static(webDistPath));
+app.get(/.*/, (_req, res, next) => {
+  res.sendFile(resolve(webDistPath, "index.html"), (error) => {
+    if (error) next(error);
+  });
 });
 
 const apiErrorHandler: ErrorRequestHandler = (error, req, res, _next) => {
