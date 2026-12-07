@@ -11,11 +11,14 @@ import { useSocial } from '@/lib/social';
 // Keep the heavy Three.js game engine out of the portal's initial bundle.
 import { GAME_ENTRIES } from '@/games/registry';
 import { GAME_DISPLAY_NAMES as GAME_NAMES } from '@/game/toolMeta';
+import { loadGuestProfile, saveGuestProfile } from '@/lib/guestProfile';
+import { loadGuestCatalogState } from '@/lib/guestCatalog';
 
 export default function App() {
   const isStaticPreview = import.meta.env.BASE_URL !== '/';
   const isGuestOnly = import.meta.env.VITE_GUEST_ONLY === 'true';
   const { user, isLoading, login, logout } = useAuth();
+  const [guestProfile, setGuestProfile] = useState(loadGuestProfile);
   const [page, setPage] = useState<PortalPage>('home');
   const [gameTab, setGameTab] = useState<GameTab>('description');
   const [selectedUsername, setSelectedUsername] = useState('');
@@ -26,7 +29,7 @@ export default function App() {
   const [currentServerCode, setCurrentServerCode] = useState<string | null>(null);
   const queryClient = useQueryClient();
   const profileQuery = useGetPlayerProfile({ query: { enabled: !!user, queryKey: getGetPlayerProfileQueryKey(), retry: false } });
-  const profile = user ? profileQuery.data as PlayerProfile | undefined : undefined;
+  const profile = isStaticPreview ? guestProfile : user ? profileQuery.data as PlayerProfile | undefined : undefined;
   const updateProfile = useUpdatePlayerProfile();
   // Best friend requests pop up the next time the recipient signs in (and while they are playing).
   const social = useSocial(!!user);
@@ -96,6 +99,10 @@ export default function App() {
   }, [user?.id, inGame, gameId, currentServerCode]);
 
   const saveProfile = async (data: SavePlayerProfileRequest) => {
+    if (isStaticPreview) {
+      setGuestProfile(saveGuestProfile(data));
+      return;
+    }
     await updateProfile.mutateAsync({ data });
     await queryClient.invalidateQueries({ queryKey: getGetPlayerProfileQueryKey() });
   };
@@ -104,10 +111,6 @@ export default function App() {
     setPage('profile');
   };
   const startGame = (serverCode?: string, nextGameId: PortalGameId = 'crossroads') => {
-    if (isStaticPreview) {
-      window.alert('Online gameplay needs the Larpblox server, which is not part of this static preview.');
-      return;
-    }
     try {
       const storageKey = `larpblox:recently-played:v2:${user?.id ?? 'guest'}`;
       const saved = JSON.parse(window.localStorage.getItem(storageKey) ?? '[]') as Array<{ gameId: string; playedAt: number }>;
@@ -115,7 +118,7 @@ export default function App() {
       window.localStorage.setItem(storageKey, JSON.stringify(next));
       window.dispatchEvent(new Event('larpblox:recent-played'));
     } catch { /* Recently played is best-effort when browser storage is blocked. */ }
-    setPrivateCode(serverCode);
+    setPrivateCode(isStaticPreview ? undefined : serverCode);
     setGameId(nextGameId);
     setInGame(true);
   };
@@ -132,14 +135,16 @@ export default function App() {
         deathSoundPath={profile?.deathSoundPath}
         deathEffect={profile?.deathEffect ?? 'bricks'}
         currency={profile?.crossroadsCurrency ?? 0}
+        localSinglePlayer={isStaticPreview}
+        catalogAppearance={isStaticPreview ? loadGuestCatalogState() : undefined}
         serverCode={privateCode}
         onServerCode={setCurrentServerCode}
         maxFramerate={profile?.maxFramerate ?? 60}
-        onMaxFramerateChange={async (value) => {
+        onMaxFramerateChange={async (value: SavePlayerProfileRequest['maxFramerate']) => {
           if (profile) {
             await saveProfile({
               ...profile,
-              maxFramerate: value as SavePlayerProfileRequest['maxFramerate'],
+              maxFramerate: value,
             });
           }
         }}
@@ -156,13 +161,14 @@ export default function App() {
   if (isLoading && !isStaticPreview) return <div className="portal-startup" role="status">Loading your account…</div>;
 
   return <>{isStaticPreview
-    ? <div className="static-preview-notice">Static preview — sign-in and online features are unavailable here.</div>
+    ? <div className="static-preview-notice">Single-player browser edition — guest profile, themes, avatars, and catalog inventory save on this device.</div>
     : isGuestOnly
       ? <div className="static-preview-notice">Temporary multiplayer server — guest play is on; accounts and saved profiles are off.</div>
       : null}<PortalPages
     page={page}
     user={user}
     profile={profile ?? null}
+    guestMode={isStaticPreview}
     profileLoading={!!user && profileQuery.isLoading}
     profileSaving={updateProfile.isPending}
     profileError={profileQuery.error instanceof Error ? profileQuery.error.message : updateProfile.error instanceof Error ? updateProfile.error.message : ''}

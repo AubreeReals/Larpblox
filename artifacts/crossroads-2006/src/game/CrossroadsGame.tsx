@@ -241,6 +241,8 @@ interface CrossroadsGameProps {
   maxFramerate?: number;
   onMaxFramerateChange?: (value: number) => void | Promise<void>;
   guest: boolean;
+  localSinglePlayer?: boolean;
+  catalogAppearance?: MultiplayerPlayer["catalogAppearance"];
   onLeaveGame: () => void;
 }
 
@@ -2362,6 +2364,8 @@ export default function CrossroadsGame({
   maxFramerate = 60,
   onMaxFramerateChange: saveMaxFramerate,
   guest,
+  localSinglePlayer = false,
+  catalogAppearance,
   onLeaveGame,
 }: CrossroadsGameProps) {
   const queryClient = useQueryClient();
@@ -2374,7 +2378,16 @@ export default function CrossroadsGame({
   const hotbarRef = useRef<readonly string[]>(inventory.hotbar);
   hotbarRef.current = inventory.hotbar;
   const selectedToolNameRef = useRef<string | null>(inventory.hotbar[0] ?? null);
-  const multiplayer = useCrossroadsMultiplayer(true, serverCode, gameId);
+  const multiplayer = useCrossroadsMultiplayer(
+    true,
+    serverCode,
+    gameId,
+    localSinglePlayer ? {
+      displayName,
+      appearance: appearance ?? DEFAULT_PLAYER_APPEARANCE,
+      catalogAppearance,
+    } : undefined,
+  );
   useEffect(() => {
     onServerCode?.(multiplayer.roomCode);
     return () => onServerCode?.(null);
@@ -2764,12 +2777,12 @@ export default function CrossroadsGame({
   }, []);
 
   const onChatSubmit = useCallback((message: string) => {
-    if (guest) {
+    if (guest && !localSinglePlayer) {
       setNotices(['Sign in to chat']);
       return;
     }
     multiplayerRef.current.sendChat(message);
-  }, [guest]);
+  }, [guest, localSinglePlayer]);
 
   const onResume = useCallback(() => {
     changeMenuOpen(false);
@@ -6122,7 +6135,9 @@ export default function CrossroadsGame({
       <div className="crossroads-topline" aria-live="polite">
         <span className="crossroads-brand"><i aria-hidden="true" />LARPBLOX</span>
         <span className="crossroads-title">
-          {gameName}{multiplayer.status === 'connected'
+          {gameName}{localSinglePlayer
+            ? ' · Single-player'
+            : multiplayer.status === 'connected'
             ? ` · ${multiplayer.players.length + 1}/10 players · L$ ${multiplayer.self?.currency ?? 0}`
             : multiplayer.status === 'connecting' || multiplayer.status === 'reconnecting'
               ? ' · Connecting to server…'
@@ -6130,7 +6145,7 @@ export default function CrossroadsGame({
         </span>
         <span className="crossroads-help">
           {pointerLocked
-            ? `WASD move · SPACE jump · G emotes · SHIFT lock · I/O zoom · TAB players · ${guest ? 'guests cannot chat' : '/ chat'} · ${multiplayer.adminAccess ? '=/+ admin' : ''} · ESC menu`
+            ? `WASD move · SPACE jump · G emotes · SHIFT lock · I/O zoom · TAB players · ${guest && !localSinglePlayer ? 'guests cannot chat' : '/ chat'} · ${multiplayer.adminAccess ? '=/+ admin' : ''} · ESC menu`
             : `Click to play · drag to look · WASD move · SPACE jump · G emotes · I/O zoom · TAB players${multiplayer.adminAccess ? ' · =/+ admin' : ''}`}
         </span>
       </div>
@@ -6208,7 +6223,7 @@ export default function CrossroadsGame({
         onDismissNotice={dismissNotice}
         chatMessages={chatMessages}
         scoreboardOpen={scoreboardOpen}
-        chatEnabled={!guest}
+        chatEnabled={localSinglePlayer || !guest}
         onChatSubmit={onChatSubmit}
         onHotbarSelect={onHotbarSelect}
         onOpenMenu={onOpenMenu}

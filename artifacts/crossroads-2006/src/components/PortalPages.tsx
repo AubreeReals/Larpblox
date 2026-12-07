@@ -34,6 +34,7 @@ export interface AuthUser {
 export interface PortalPagesProps {
   page: PortalPage;
   user: AuthUser | null;
+  guestMode: boolean;
   profile: PlayerProfile | null;
   profileLoading: boolean;
   profileSaving: boolean;
@@ -250,7 +251,7 @@ function AccountCatalogAvatar({ username, appearance, size = 'normal' }: { usern
   return <div className={`catalog-profile-icon art ${size} ${iconId}`}><ProfileIconArt iconId={iconId} className="catalog-profile-icon__art" /></div>;
 }
 
-function Header({ page, user, currency = 0, onNavigate, onSignIn, onSignOut, onOpenProfile }: Pick<PortalPagesProps, 'page'|'user'|'onNavigate'|'onSignIn'|'onSignOut'|'onOpenProfile'> & { currency?: number }) {
+function Header({ page, user, guestMode, currency = 0, onNavigate, onSignIn, onSignOut, onOpenProfile }: Pick<PortalPagesProps, 'page'|'user'|'guestMode'|'onNavigate'|'onSignIn'|'onSignOut'|'onOpenProfile'> & { currency?: number }) {
   const [query, setQuery] = useState('');
   const q = query.trim();
   const search = useSearchPlayers({ q: q || ' ' }, { query: { enabled: q.length > 1, queryKey: getSearchPlayersQueryKey({ q: q || ' ' }), retry: false } });
@@ -265,7 +266,7 @@ function Header({ page, user, currency = 0, onNavigate, onSignIn, onSignOut, onO
         <button className={page === 'games' || page === 'game-detail' || page === 'rocket-arena-detail' || page === 'sfoth-detail' ? 'active' : ''} onClick={() => onNavigate('games')}>Games</button>
         <button className={page === 'forums' ? 'active' : ''} onClick={() => onNavigate('forums')}>Forums</button>
         <button className={page === 'catalog' ? 'active' : ''} onClick={() => onNavigate('catalog')}>Catalog</button>
-        {user && <button className={page === 'customization' ? 'active' : ''} onClick={() => onNavigate('customization')}>Character</button>}
+        {(user || guestMode) && <button className={page === 'customization' ? 'active' : ''} onClick={() => onNavigate('customization')}>Character</button>}
       </nav>
       <div className="global-search"><label htmlFor="portal-search">Search players and games</label><input id="portal-search" type="search" placeholder="Search" value={query} onChange={e => setQuery(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') setQuery(''); }}/>{q && <div className="search-results" role="listbox">
         {gameMatch && <button role="option" onClick={() => { onNavigate('game-detail'); setQuery(''); }}>Crossroads <small>Game</small></button>}
@@ -1154,24 +1155,26 @@ function ProfilePage({ user, profile, profileLoading, profileError, selectedUser
     </> : <section className="message-panel"><h1>Sign in to view your profile</h1><button onClick={onSignIn}>Log in</button></section>}
   </main>;
 }
-function Customization({ user, profile, profileLoading, profileSaving, profileError, onSaveProfile }: Pick<PortalPagesProps,'user'|'profile'|'profileLoading'|'profileSaving'|'profileError'|'onSaveProfile'>) {
+function Customization({ user, guestMode, profile, profileLoading, profileSaving, profileError, onSaveProfile }: Pick<PortalPagesProps,'user'|'guestMode'|'profile'|'profileLoading'|'profileSaving'|'profileError'|'onSaveProfile'>) {
   const [draft, setDraft] = useState<PlayerProfile | null>(profile);
   const [catalogLook, setCatalogLook] = useState<CatalogState | null>(null);
   const [saved, setSaved] = useState(true);
+  const [saveError, setSaveError] = useState('');
   useEffect(()=>{ if(profile) { setDraft(profile); setSaved(true); } },[profile]);
-  if (!user) return <main className="portal-content"><section className="message-panel"><h1>Sign in to edit your character</h1><p>Guest players can still join Crossroads.</p></section></main>;
+  if (!user && !guestMode) return <main className="portal-content"><section className="message-panel"><h1>Sign in to edit your character</h1><p>Guest players can still join Crossroads.</p></section></main>;
   if (profileLoading) return <main className="portal-content"><div className="profile-skeleton">Loading character…</div></main>;
   if (!draft || !profile) return <main className="portal-content"><section className="message-panel error"><h1>Character could not be loaded</h1><p>{profileError || 'Try again in a moment.'}</p></section></main>;
   const set = (key: keyof PlayerProfile, value: unknown) => { setDraft(d => d ? {...d,[key]:value} : d); setSaved(false); };
-  const submit = async (e:FormEvent) => {e.preventDefault(); if(!draft.displayName.trim())return; try { await onSaveProfile(defaultSave({...draft,displayName:draft.displayName.trim()})); setSaved(true); } catch { setSaved(false); }};
+  const submit = async (e:FormEvent) => {e.preventDefault(); if(!draft.displayName.trim())return; setSaveError(''); try { await onSaveProfile(defaultSave({...draft,displayName:draft.displayName.trim()})); setSaved(true); } catch (error) { setSaved(false); setSaveError(error instanceof Error ? error.message : 'Character changes could not be saved.'); }};
   return <main className="portal-content customization-page"><div className="page-title"><div><span className="eyebrow">YOUR AVATAR</span><h1>Character</h1><p>Choose a name, shape, and color.</p></div></div>
-    <form className="customizer" onSubmit={submit}><aside className="customizer-preview"><h2>Preview</h2><div className="large-avatar"><CatalogAvatarPreview look={catalogLook} appearance={draft.appearance} className="character-main-avatar-preview" /></div><strong>{draft.displayName || profile.displayName}</strong><span>@{profile.username || user.username}</span></aside>
-      <div className="customizer-fields"><section className="setting-section"><h2>Display name</h2><label htmlFor="display-name">Shown in the game</label><input id="display-name" value={draft.displayName} maxLength={24} onChange={e=>set('displayName',e.target.value)} required/><p className="hint">Account username: @{profile.username || user.username}</p></section>
+    <form className="customizer" onSubmit={submit}><aside className="customizer-preview"><h2>Preview</h2><div className="large-avatar"><CatalogAvatarPreview look={catalogLook} appearance={draft.appearance} className="character-main-avatar-preview" /></div><strong>{draft.displayName || profile.displayName}</strong><span>@{profile.username || user?.username || 'Guest'}</span></aside>
+      <div className="customizer-fields"><section className="setting-section"><h2>Display name</h2><label htmlFor="display-name">Shown in the game</label><input id="display-name" value={draft.displayName} maxLength={24} onChange={e=>set('displayName',e.target.value)} required/><p className="hint">{guestMode ? 'Your guest display name is saved in this browser.' : `Account username: @${profile.username || user?.username}`}</p></section>
       <section className="setting-section"><h2>Body type</h2><div className="body-choice"><button type="button" aria-pressed={!draft.appearance.femaleBody} className={!draft.appearance.femaleBody?'chosen':''} onClick={()=>set('appearance',{...draft.appearance,femaleBody:false})}><span className="body-swatch male-swatch"/><span>Male</span></button><button type="button" aria-pressed={draft.appearance.femaleBody} className={draft.appearance.femaleBody?'chosen':''} onClick={()=>set('appearance',{...draft.appearance,femaleBody:true})}><span className="body-swatch female-swatch"/><span>Female</span></button></div></section>
       <section className="setting-section"><h2>Body colors</h2><div className="color-grid">{COLORS.map(({key,label})=><label key={key}>{label}<input aria-label={`${label} color`} type="color" value={draft.appearance[key]} onChange={e=>set('appearance',{...draft.appearance,[key]:e.target.value})}/></label>)}</div></section>
-      <div className="save-footer"><span aria-live="polite">{profileSaving?'Saving…': saved?'Changes saved':profileError||'Unsaved changes'}</span><button className="classic-button" disabled={profileSaving||!draft.displayName.trim()} type="submit">Save character</button></div></div>
+      {guestMode && <section className="setting-section"><h2>Portal theme</h2><label htmlFor="guest-theme">Choose a free theme</label><select id="guest-theme" value={draft.theme} onChange={e=>set('theme',e.target.value as PlayerProfile['theme'])}><option value="light">Light</option><option value="dark">Dark</option><option value="halloween">Halloween</option><option value="christmas">Christmas</option></select></section>}
+      <div className="save-footer"><span aria-live="polite">{profileSaving?'Saving…': saved?'Changes saved':profileError||saveError||'Unsaved changes'}</span><button className="classic-button" disabled={profileSaving||!draft.displayName.trim()} type="submit">Save character</button></div></div>
     </form>
-    <CharacterInventory user={user} appearance={draft.appearance} onCatalogStateChange={setCatalogLook}/>
+    <CharacterInventory user={user} appearance={draft.appearance} guestMode={guestMode} onCatalogStateChange={setCatalogLook}/>
   </main>;
 }
 function Settings({ user, profile, profileLoading, profileSaving, profileError, onSaveProfile }: Pick<PortalPagesProps,'user'|'profile'|'profileLoading'|'profileSaving'|'profileError'|'onSaveProfile'>) {
@@ -1364,7 +1367,7 @@ export function PortalPages(props: PortalPagesProps) {
   const target = selfProfile ? name : props.selectedUsername;
   return <div className={`crossroads-portal ${props.profile?.theme === 'dark' ? 'portal-dark' : ''} ${props.profile?.theme === 'halloween' ? 'portal-halloween' : ''} ${props.profile?.theme === 'christmas' ? 'portal-christmas' : ''}`}>
     {props.profile?.theme === 'christmas' && <div className="xmas-decor" aria-hidden="true"><div className="xmas-snow"/><div className="xmas-tree"><i className="t1"/><i className="t2"/><i className="t3"/><i className="bulbs"/><i className="trunk"/><i className="star"/><i className="gift1"/><i className="gift2"/></div></div>}
-    <Header page={props.page} user={props.user} currency={props.profile?.crossroadsCurrency ?? 0} onNavigate={props.onNavigate} onSignIn={props.onSignIn} onSignOut={props.onSignOut} onOpenProfile={props.onOpenProfile}/>
+    <Header page={props.page} user={props.user} guestMode={props.guestMode} currency={props.profile?.crossroadsCurrency ?? 0} onNavigate={props.onNavigate} onSignIn={props.onSignIn} onSignOut={props.onSignOut} onOpenProfile={props.onOpenProfile}/>
     {props.page === 'home'&&<Home {...props}/>}
     {props.page === 'games'&&<Games onNavigate={props.onNavigate}/>}
     {props.page === 'game-detail'&&<GameDetail user={props.user} profile={props.profile} onStartGame={props.onStartGame} gameTab={props.gameTab} onGameTab={props.onGameTab} onOpenBadge={openBadge}/>}
@@ -1374,8 +1377,8 @@ export function PortalPages(props: PortalPagesProps) {
     {props.page === 'forums'&&<ForumPage user={props.user} onOpenProfile={props.onOpenProfile} onSignIn={props.onSignIn}/>}
     {props.page === 'home'&&<MessagesDock user={props.user} onOpenProfile={props.onOpenProfile} onSignIn={props.onSignIn}/>}
     {props.page === 'profile'&&<ProfilePage user={props.user} profile={props.profile} profileLoading={props.profileLoading} profileError={props.profileError} selectedUsername={target} onSignIn={props.onSignIn} onNavigate={props.onNavigate} onOpenProfile={props.onOpenProfile}/>}
-    {props.page === 'customization'&&<Customization user={props.user} profile={props.profile} profileLoading={props.profileLoading} profileSaving={props.profileSaving} profileError={props.profileError} onSaveProfile={props.onSaveProfile}/>}
-    {props.page === 'catalog'&&<CatalogPage user={props.user} appearance={props.profile?.appearance ?? undefined} onSignIn={props.onSignIn} onNavigate={props.onNavigate}/>}
+    {props.page === 'customization'&&<Customization user={props.user} guestMode={props.guestMode} profile={props.profile} profileLoading={props.profileLoading} profileSaving={props.profileSaving} profileError={props.profileError} onSaveProfile={props.onSaveProfile}/>}
+    {props.page === 'catalog'&&<CatalogPage user={props.user} appearance={props.profile?.appearance ?? undefined} guestMode={props.guestMode} onSignIn={props.onSignIn} onNavigate={props.onNavigate}/>}
     {props.page === 'settings'&&<Settings user={props.user} profile={props.profile} profileLoading={props.profileLoading} profileSaving={props.profileSaving} profileError={props.profileError} onSaveProfile={props.onSaveProfile}/>}
     <footer className="portal-footer"><span>LARPBLOX <b>2006</b></span><span>Build. Play. Make friends.</span></footer>
   </div>;

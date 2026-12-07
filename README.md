@@ -1,8 +1,8 @@
 # Larpblox
 
-Visit the static site at **https://aubreereals.github.io/Larpblox/**.
+Visit the single-player browser edition at **https://aubreereals.github.io/Larpblox/**. It runs locally in your browser: play Crossroads, Rocket Arena, or Sword Fight on the Heights IV against bots; use local in-game chat; and customize a guest display name, avatar, and theme. Catalog items are free. Your guest profile and inventory are saved in this browser's local storage and are not shared with other devices.
 
-GitHub Pages is a static preview. For temporary guest multiplayer without Neon, use the included GitHub Codespaces setup:
+For temporary guest multiplayer without Neon, use the included GitHub Codespaces setup:
 
 1. In this repository, click **Code** → **Codespaces** → **Create codespace on main**.
 2. Wait for setup to finish. The Larpblox server starts automatically; open the forwarded **Larpblox multiplayer** port.

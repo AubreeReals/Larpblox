@@ -14,6 +14,7 @@ import type {
   AdminSettings,
   MultiplayerKillFeedEntry,
 } from "@/game/multiplayer";
+import type { PlayerAppearance } from "@workspace/api-client-react";
 
 interface MultiplayerState {
   status: MultiplayerStatus;
@@ -178,8 +179,15 @@ export function useCrossroadsMultiplayer(
   active: boolean,
   serverCode?: string,
   gameId: 'crossroads' | 'rocket-arena' | 'sfoth' = 'crossroads',
+  localOptions?: {
+    displayName: string;
+    appearance: PlayerAppearance;
+    catalogAppearance?: MultiplayerPlayer["catalogAppearance"];
+  },
 ) {
   const socketRef = useRef<WebSocket | null>(null);
+  const localSendRef = useRef<(message: unknown) => void>(() => undefined);
+  const localStateRef = useRef<MultiplayerState>(INITIAL_STATE);
   const [connection, setConnection] =
     useState<MultiplayerState>(INITIAL_STATE);
 
@@ -189,6 +197,151 @@ export function useCrossroadsMultiplayer(
       return;
     }
 
+    if (localOptions) {
+      const localId = "local-player";
+      const names = ["Guest-Maple", "BrickKid", "PixelGuest"];
+      const createBot = (index: number, x: number, y: number, z: number): MultiplayerPlayer => ({
+        id: `local-bot-${index}`,
+        username: null,
+        displayName: names[index]!,
+        guest: true,
+        isBot: true,
+        botLevel: index + 1,
+        appearance: {
+          femaleBody: false,
+          headColor: "#F5CD30",
+          torsoColor: ["#c4281c", "#4b974b", "#957977"][index]!,
+          leftArmColor: "#F5CD30",
+          rightArmColor: "#F5CD30",
+          leftLegColor: "#287F47",
+          rightLegColor: "#287F47",
+        },
+        state: { x, y, z, yaw: Math.PI, tool: "ClassicSword", health: 100, kos: 0, deaths: 0, armor: false, moving: false, attacking: false },
+      });
+      const initial: MultiplayerState = {
+        ...INITIAL_STATE,
+        status: "connected",
+        self: {
+          id: localId,
+          username: null,
+          displayName: localOptions.displayName,
+          guest: true,
+          appearance: localOptions.appearance,
+          state: { x: 0, y: 8, z: 0, yaw: 0, tool: "ClassicSword", health: 100, kos: 0, deaths: 0, armor: false, moving: false, attacking: false },
+          currency: 0,
+          badges: [],
+          catalogAppearance: localOptions.catalogAppearance,
+        },
+        players: [
+          createBot(0, 10, 8, 0),
+          createBot(1, -8, 8, 7),
+          createBot(2, 0, 8, -12),
+        ],
+        roomCode: "LOCAL",
+      };
+      localStateRef.current = initial;
+      setConnection(initial);
+      const nextBotAttack = new Map<string, number>();
+      const commit = (update: (current: MultiplayerState) => MultiplayerState) => {
+        const next = update(localStateRef.current);
+        localStateRef.current = next;
+        setConnection(next);
+      };
+      localSendRef.current = (rawMessage) => {
+        if (!isRecord(rawMessage) || typeof rawMessage.type !== "string") return;
+        const message = rawMessage;
+        if (message.type === "state" && isRecord(message.state)) {
+          const playerState = message.state;
+          commit(current => current.self ? { ...current, self: { ...current.self, state: { ...current.self.state, ...playerState } } } : current);
+        } else if (message.type === "equip" && typeof message.tool === "string") {
+          commit(current => current.self ? { ...current, self: { ...current.self, state: { ...current.self.state, tool: message.tool as MultiplayerPlayer["state"]["tool"] } } } : current);
+        } else if (message.type === "chat" && typeof message.text === "string") {
+          const text = message.text.trim().slice(0, 160);
+          if (!text) return;
+          const sentAt = Date.now();
+          const chat = { id: `local-chat-${sentAt}-${Math.random()}`, authorId: localId, author: localOptions.displayName, text, sentAt };
+          commit(current => ({ ...current, messages: [...current.messages, chat].slice(-40) }));
+        } else if (message.type === "hit" && typeof message.targetId === "string" && typeof message.damage === "number") {
+          const damage = Math.max(0, Math.min(100, message.damage));
+          commit(current => {
+            const target = current.players.find(player => player.id === message.targetId);
+            if (!target || target.state.health <= 0) return current;
+            const health = Math.max(0, target.state.health - damage);
+            const players = current.players.map(player => player.id === target.id
+              ? { ...player, state: { ...player.state, health, attacking: false } }
+              : player);
+            const self = current.self && health === 0
+              ? { ...current.self, state: { ...current.self.state, kos: current.self.state.kos + 1 } }
+              : current.self;
+            if (health === 0) {
+              const now = Date.now();
+              const feed: MultiplayerKillFeedEntry = { id: `local-ko-${now}`, text: `${current.self?.displayName ?? "Guest"} knocked out ${target.displayName}.`, sentAt: now };
+              window.setTimeout(() => commit(state => ({
+                ...state,
+                players: state.players.map(player => player.id === target.id
+                  ? { ...player, state: { ...player.state, x: (Math.random() - 0.5) * 24, y: state.self?.state.y ?? 8, z: (Math.random() - 0.5) * 24, health: 100, deaths: player.state.deaths + 1 } }
+                  : player),
+              })), 1800);
+              return { ...current, players, self, killFeed: [...current.killFeed, feed].slice(-8) };
+            }
+            return { ...current, players, self };
+          });
+        } else if (message.type === "self-damage" && typeof message.damage === "number") {
+          const damage = message.damage;
+          commit(current => current.self ? { ...current, self: { ...current.self, state: { ...current.self.state, health: Math.max(0, current.self.state.health - damage) } } } : current);
+        } else if (message.type === "world-heal") {
+          commit(current => current.self ? { ...current, self: { ...current.self, state: { ...current.self.state, health: Math.min(current.self.state.armor ? 200 : 100, current.self.state.health + 25) } } } : current);
+        } else if (message.type === "claim-armor") {
+          commit(current => current.self ? { ...current, self: { ...current.self, state: { ...current.self.state, armor: true, health: 200 } }, armorClaimedBy: localId } : current);
+        } else if (message.type === "respawn" && isRecord(message.position)) {
+          const position = message.position;
+          commit(current => current.self ? { ...current, self: { ...current.self, state: { ...current.self.state, ...position, health: current.self.state.armor ? 200 : 100 } } } : current);
+        } else if (message.type === "reset") {
+          commit(current => current.self ? { ...current, self: { ...current.self, state: { ...current.self.state, health: 0, deaths: current.self.state.deaths + 1 } } } : current);
+        }
+      };
+
+      const interval = window.setInterval(() => {
+        commit(current => {
+          if (!current.self) return current;
+          const now = Date.now();
+          let self = current.self;
+          const players = current.players.map(bot => {
+            if (bot.state.health <= 0) return bot;
+            let dx = self.state.x - bot.state.x;
+            let dz = self.state.z - bot.state.z;
+            let distance = Math.hypot(dx, dz);
+            let attacking = false;
+            if (distance > 6) {
+              const step = Math.min(0.65, (distance - 5) * 0.08);
+              bot = { ...bot, state: { ...bot.state, x: bot.state.x + dx / Math.max(distance, 1) * step, z: bot.state.z + dz / Math.max(distance, 1) * step, y: self.state.y, yaw: Math.atan2(dx, dz), moving: true } };
+              dx = self.state.x - bot.state.x;
+              dz = self.state.z - bot.state.z;
+              distance = Math.hypot(dx, dz);
+            } else if (distance < 3) {
+              const angle = Math.atan2(dz, dx);
+              bot = { ...bot, state: { ...bot.state, x: bot.state.x + Math.cos(angle) * 0.5, z: bot.state.z + Math.sin(angle) * 0.5, moving: true } };
+            } else {
+              bot = { ...bot, state: { ...bot.state, moving: false } };
+            }
+            const attackAt = nextBotAttack.get(bot.id) ?? 0;
+            if (distance <= 8 && now >= attackAt) {
+              attacking = true;
+              nextBotAttack.set(bot.id, now + 1900 + (bot.botLevel ?? 1) * 350);
+              self = { ...self, state: { ...self.state, health: Math.max(0, self.state.health - 5 - (bot.botLevel ?? 1) * 2) } };
+            }
+            return { ...bot, state: { ...bot.state, attacking } };
+          });
+          return { ...current, self, players };
+        });
+      }, 250);
+      return () => {
+        window.clearInterval(interval);
+        localSendRef.current = () => undefined;
+      };
+    }
+
+    localSendRef.current = () => undefined;
     let stopped = false;
     let retryTimer: number | undefined;
     let welcomeTimer: number | undefined;
@@ -542,14 +695,18 @@ export function useCrossroadsMultiplayer(
         socket.close(1000, "Leaving Crossroads");
       }
     };
-  }, [active, serverCode, gameId]);
+  }, [active, serverCode, gameId, localOptions?.displayName, localOptions?.appearance, localOptions?.catalogAppearance]);
 
   const send = useCallback((message: unknown) => {
+    if (localOptions) {
+      localSendRef.current(message);
+      return;
+    }
     const socket = socketRef.current;
     if (socket?.readyState === WebSocket.OPEN) {
       socket.send(JSON.stringify(message));
     }
-  }, []);
+  }, [localOptions]);
 
   const sendPlayerState = useCallback(
     (state: ClientMultiplayerPlayerState) => send({ type: "state", state }),
